@@ -29,7 +29,7 @@ SAMPLES = {
     "angle": ((0, 0), 0, 45, r"$\theta$"), "dimension": ((0, 0), (10, 0), "$L$"),
     "line": ((0, 0), (10, 0)), "curve": ([(0, 0), (3, 2), (6, 1)],), "cog": ((0, 0), "$G$"),
     "axes": ((0, 0),), "ic": ((0, 0), "$I$"), "scale_bar": ((0, 0), 5, "1 m/s"),
-    "callout": ((0, 0), "contact"), "axes3d": (mf.Oblique(),),
+    "callout": ((0, 0), "contact"), "arc": ((0, 0), 5, 0, 90), "right_angle": ((0, 0), 0), "axes3d": (mf.Oblique(),),
     "circle3d": (mf.Oblique(), (0, 0, 0), 5), "cylinder3d": (mf.Oblique(), (0, 0, 0), (0, 10, 0), 3),
     "box3d": (mf.Oblique(), (0, 0, 0), (4, 6, 3)), "rotation3d": (mf.Oblique(), (0, 0, 0), (0, 0, 1), 4, r"$\omega$"),
 }

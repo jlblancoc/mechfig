@@ -7,7 +7,7 @@ by `docs/build.py` from the docstrings.
 
 ## Links
 
-### `fig.bar(a, b, number=None, width=None, fill=None, color=None, z=None, label=None)`
+### `fig.bar(a, b, number=None, width=None, fill=None, color=None, z=None, label=None, side=None)`
 
 Class `mf.Bar`.
 
@@ -16,6 +16,9 @@ Binary link between joints a and b.
 number: link number, drawn circled next to the bar.
 label: text next to the bar (a length, a name...).
 width: bar width (mm on paper); fill/color override the theme.
+
+side: +1 or -1 to prefer the number and label to the left or to
+the right of a->b.
 
 ### `fig.plate(points, number=None, fill=None, color=None, radius=None, z=None, number_at=None)`
 
@@ -238,21 +241,24 @@ Motor symbol (a circle with an M) at p, of radius r mm.
 
 ## Annotations
 
-### `fig.text(p, tex, direction=None, auto=True, color='ink', small=False, rotate=0.0, background=None, gap=None)`
+### `fig.text(p, tex, direction=None, auto=True, color='ink', small=False, rotate=0.0, background=None, gap=None, anchor='center')`
 
 Class `mf.Text`.
 
 LaTeX text at p. With ``auto=True`` (default) it is placed next to p
 where it does not overlap the drawing (``direction`` is the preferred
-side, in degrees); with ``auto=False`` it is centered at p.
+side, in degrees); with ``auto=False`` it is placed at p, centered or
+by its ``anchor`` ("west" puts its left side at p, "north east" its
+upper right corner...).
 
-### `fig.point(p, label=None, kind='dot', label_dir=None, color='ink')`
+### `fig.point(p, label=None, kind='dot', label_dir=None, color='ink', radius=1.2)`
 
 Class `mf.Point`.
 
 Marked point (small dot) with an optional label.
 
-kind: "dot", "open" (small circle), "cross" or "none".
+kind: "dot", "open" (small circle), "cross", "mass" (a point mass: a
+black disc of ``radius`` mm) or "none".
 
 ### `fig.number(p, n, auto=False)`
 
@@ -316,7 +322,7 @@ upright=True keeps the text horizontal (better for short labels
 such as "h" on vertical dimensions); text_side=-1 puts the text on
 the other side of the dimension line.
 
-### `fig.line(a, b, style='construction', extend=0.0, color=None, label=None, front=False)`
+### `fig.line(a, b, style='construction', extend=0.0, color=None, label=None, front=False, obstacle=None)`
 
 Class `mf.Line`.
 
@@ -327,7 +333,9 @@ line), "hidden" (dashed), "thin", "normal" or "thick". extend: extra
 length (mm) at both ends.
 
 front=True draws the line over the links (edges and details
-drawn on a body).
+drawn on a body). extend may be a pair (at a, at b). obstacle:
+whether labels avoid the line (default: not for construction and
+center lines).
 
 ### `fig.curve(points, smooth=True, closed=False, style='trace', color=None, width=None, arrow=False, label=None, front=False)`
 
@@ -339,6 +347,21 @@ smooth: Catmull-Rom spline through the points. style: "trace" (theme
 color "path"), or any style of ``Line``. arrow: arrow head at the end.
 
 front=True draws the curve over the links.
+
+### `fig.arc(center, r, a0=0.0, a1=360.0, style='construction', color=None)`
+
+Class `mf.Arc`.
+
+Circular arc (a compass arc of a graphical construction): center and
+radius in model units, from angle a0 to a1 (degrees). style: any style
+of ``Line``.
+
+### `fig.right_angle(vertex, a, size=2.0, color='ink')`
+
+Class `mf.RightAngle`.
+
+Right angle mark at vertex between direction a (degrees or a point)
+and the direction 90 degrees counterclockwise from it; size in mm.
 
 ### `fig.cog(p, label=None, label_dir=None, radius=None)`
 
@@ -365,7 +388,7 @@ Class `mf.ScaleBar`.
 Scale bar for graphical constructions (velocity or force polygons):
 a bar of ``length`` model units starting at p, with its label.
 
-### `fig.callout(p, tex, direction=None, distance=7.0, small=True, also=(), circles=False)`
+### `fig.callout(p, tex, direction=None, distance=7.0, small=True, also=(), circles=False, at=None)`
 
 Class `mf.Callout`.
 
@@ -374,16 +397,20 @@ Text placed away from a point and joined to it by a leader arrow
 (mm); direction: preferred side (degrees or a name like "above left").
 
 also: more points the text refers to (one leader to each);
-circles=True marks every target with a small circle.
+circles=True marks every target with a small circle; at: fixed
+position of the text (model units) instead of an automatic one.
 
 ## 3D sketches
 
-### `fig.axes3d(proj, origin=(0, 0, 0), length=12.0, labels=('$X$', '$Y$', '$Z$'), color='ink')`
+### `fig.axes3d(proj, origin=(0, 0, 0), length=12.0, labels=('$X$', '$Y$', '$Z$'), color='ink', lengths=None, model_units=False)`
 
 Class `mf.Axes3D`.
 
 Three axes X, Y, Z at origin (3D point) with the projection proj;
 length in mm on paper.
+
+lengths: one length per axis; model_units=True gives them in
+model units instead of mm on paper.
 
 ### `fig.circle3d(proj, c, r, axis=2, fill=None, style='normal', z=None)`
 

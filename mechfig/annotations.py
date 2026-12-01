@@ -22,12 +22,21 @@ VECTOR_COLORS = {"velocity": "velocity", "acceleration": "acceleration", "force"
 class Text(Element):
     """LaTeX text at p. With ``auto=True`` (default) it is placed next to p
     where it does not overlap the drawing (``direction`` is the preferred
-    side, in degrees); with ``auto=False`` it is centered at p."""
+    side, in degrees); with ``auto=False`` it is placed at p, centered or
+    by its ``anchor`` ("west" puts its left side at p, "north east" its
+    upper right corner...)."""
+
+    ANCHORS = {"center": (0, 0), "west": (1, 0), "east": (-1, 0), "north": (0, -1), "south": (0, 1),
+               "north west": (1, -1), "north east": (-1, -1), "south west": (1, 1),
+               "south east": (-1, 1)}
 
     def __init__(self, p, tex, direction=None, auto=True, color="ink", small=False, rotate=0.0,
-                 background=None, gap=None):
+                 background=None, gap=None, anchor="center"):
         self.p, self.tex, self.direction, self.auto = g.P(p), tex, direction, auto
         self.color, self.small, self.rotate, self.background, self.gap = color, small, rotate, background, gap
+        if anchor not in self.ANCHORS:
+            raise ValueError(f"unknown anchor {anchor!r}")
+        self.anchor = anchor
 
     def build(self, ctx):
         c = ctx.T(self.p)
@@ -36,7 +45,9 @@ class Text(Element):
             lab = ctx.point_label(self.tex, c, prefer=self.direction, color=self.color, font=font,
                                   gap=self.gap if self.gap is not None else 0.4)
         else:
-            lab = ctx.add(Label(tex=self.tex, color=self.color, font=font, candidates=[(c, 0.0)]))
+            ax, ay = self.ANCHORS[self.anchor]
+            lab = ctx.add(Label(tex=self.tex, color=self.color, font=font,
+                                candidates=lambda w, h: [(c + np.array([ax * w / 2, ay * h / 2]), 0.0)]))
         lab.rotate = self.rotate
         lab.background = self.background
 
@@ -45,11 +56,13 @@ class Text(Element):
 class Point(Element):
     """Marked point (small dot) with an optional label.
 
-    kind: "dot", "open" (small circle), "cross" or "none".
+    kind: "dot", "open" (small circle), "cross", "mass" (a point mass: a
+    black disc of ``radius`` mm) or "none".
     """
 
-    def __init__(self, p, label=None, kind="dot", label_dir=None, color="ink"):
+    def __init__(self, p, label=None, kind="dot", label_dir=None, color="ink", radius=1.2):
         self.p, self.label, self.kind, self.label_dir, self.color = g.P(p), label, kind, label_dir, color
+        self.radius = radius
 
     def build(self, ctx):
         th = ctx.theme
@@ -61,6 +74,9 @@ class Point(Element):
         elif self.kind == "open":
             ctx.path(Style(stroke=self.color, width=th.lw_normal, fill="white"), z=Z_PIN).circle(c, 0.6)
             clear = 0.6
+        elif self.kind == "mass":
+            ctx.path(Style(stroke=None, fill=self.color), z=Z_PIN).circle(c, self.radius)
+            clear = self.radius
         elif self.kind == "cross":
             k = ctx.path(Style(stroke=self.color, width=th.lw_normal), z=Z_PIN)
             k.move(c + (-0.9, -0.9)).line(c + (0.9, 0.9)).move(c + (-0.9, 0.9)).line(c + (0.9, -0.9))
@@ -349,22 +365,26 @@ class Line(Element):
         "thick": dict(stroke="ink", w="lw_thick", dash=None),
     }
 
-    def __init__(self, a, b, style="construction", extend=0.0, color=None, label=None, front=False):
+    def __init__(self, a, b, style="construction", extend=0.0, color=None, label=None, front=False,
+                 obstacle=None):
         """front=True draws the line over the links (edges and details
-        drawn on a body)."""
+        drawn on a body). extend may be a pair (at a, at b). obstacle:
+        whether labels avoid the line (default: not for construction and
+        center lines)."""
         self.a, self.b, self.style, self.extend, self.color, self.label = g.P(a), g.P(b), style, extend, color, label
-        self.front = front
+        self.front, self.obstacle = front, obstacle
 
     def build(self, ctx):
         th = ctx.theme
         s = self.STYLES[self.style]
         a, b = ctx.T(self.a), ctx.T(self.b)
         u = g.unit(b - a)
-        a, b = a - self.extend * u, b + self.extend * u
+        e0, e1 = self.extend if np.ndim(self.extend) else (self.extend, self.extend)
+        a, b = a - e0 * u, b + e1 * u
         st = Style(stroke=self.color or s["stroke"], width=getattr(th, s["w"]), dash=s["dash"],
                    cap="butt" if s["dash"] else "round")
-        ctx.path(st, z=Z_SLIDER - 0.5 if self.front else Z_CONSTRUCTION,
-                 obstacle=self.style not in ("construction", "center")).move(a).line(b)
+        obst = self.obstacle if self.obstacle is not None else self.style not in ("construction", "center")
+        ctx.path(st, z=Z_SLIDER - 0.5 if self.front else Z_CONSTRUCTION, obstacle=obst).move(a).line(b)
         if self.label:
             ctx.point_label(self.label, b, prefer=g.angle_of(u), color=self.color or s["stroke"])
 
@@ -498,9 +518,12 @@ class Callout(Element):
     ("contact point", "rolling"...). distance: rough length of the leader
     (mm); direction: preferred side (degrees or a name like "above left")."""
 
-    def __init__(self, p, tex, direction=None, distance=7.0, small=True, also=(), circles=False):
+    def __init__(self, p, tex, direction=None, distance=7.0, small=True, also=(), circles=False,
+                 at=None):
         """also: more points the text refers to (one leader to each);
-        circles=True marks every target with a small circle."""
+        circles=True marks every target with a small circle; at: fixed
+        position of the text (model units) instead of an automatic one."""
+        self.at = None if at is None else g.P(at)
         self.p, self.tex, self.direction, self.distance, self.small = g.P(p), tex, direction, distance, small
         self.also = [g.P(q) for q in also]
         self.circles = circles
@@ -512,9 +535,48 @@ class Callout(Element):
         lab.candidates = ring_candidates(np.mean(targets, axis=0) if len(targets) > 1 else c,
                                          gap=self.distance, prefer=self.direction, spread=0.5,
                                          steps=(0.0, 1.5, 3.0, 5.0))
+        if self.at is not None:
+            lab.candidates = [(ctx.T(self.at), 0.0)]
         lab.leader = targets
         ctx.add(lab)
         if self.circles:
             for t in targets:
                 ctx.path(Style(stroke="ink", width=ctx.theme.lw_normal), z=Z_ANNOTATION,
                          obstacle=False).circle(t, 1.1)
+
+
+@register("arc")
+class Arc(Element):
+    """Circular arc (a compass arc of a graphical construction): center and
+    radius in model units, from angle a0 to a1 (degrees). style: any style
+    of ``Line``."""
+
+    def __init__(self, center, r, a0=0.0, a1=360.0, style="construction", color=None):
+        self.c, self.r, self.a0, self.a1, self.style, self.color = g.P(center), float(r), a0, a1, style, color
+
+    def build(self, ctx):
+        th = ctx.theme
+        s = Line.STYLES[self.style]
+        st = Style(stroke=self.color or s["stroke"], width=getattr(th, s["w"]), dash=s["dash"],
+                   cap="butt" if s["dash"] else "round")
+        p = ctx.path(st, z=Z_CONSTRUCTION, obstacle=self.style not in ("construction", "center"))
+        if abs(self.a1 - self.a0) >= 360:
+            p.circle(ctx.T(self.c), ctx.L(self.r))
+        else:
+            p.arc(ctx.T(self.c), ctx.L(self.r), self.a0, self.a1)
+
+
+@register("right_angle")
+class RightAngle(Element):
+    """Right angle mark at vertex between direction a (degrees or a point)
+    and the direction 90 degrees counterclockwise from it; size in mm."""
+
+    def __init__(self, vertex, a, size=2.0, color="ink"):
+        self.v, self.a, self.size, self.color = g.P(vertex), a, size, color
+
+    def build(self, ctx):
+        c = ctx.T(self.v)
+        a0 = _dir(self.v, self.a)
+        u, w = g.polar(self.size, a0), g.polar(self.size, a0 + 90)
+        ctx.path(Style(stroke=self.color, width=ctx.theme.lw_thin * 1.3), z=Z_ANNOTATION) \
+            .move(c + u).line(c + u + w).line(c + w)

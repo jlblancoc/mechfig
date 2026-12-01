@@ -22,8 +22,8 @@ created and added with ``fig.add(...)``.
 
 from . import geometry
 from . import kinematics as kin
-from .annotations import (Angle, Axes, Callout, CenterOfMass, Curve, Dimension, InstantCenter, Line,
-                          Number, Point, Rotation, ScaleBar, Text, Vector)
+from .annotations import (Angle, Arc, Axes, Callout, CenterOfMass, Curve, Dimension, InstantCenter,
+                          Line, Number, Point, RightAngle, Rotation, ScaleBar, Text, Vector)
 from .element import Element, install, register
 from .figure import Figure
 from .links import (Bar, Bearing, BentLink, Block, Body, Disc, Ground, Pin, Pivot, Plate, Slider,
@@ -44,6 +44,6 @@ __all__ = [
     "Spring", "Damper", "Cylinder", "Shaft", "GearSide", "Gear", "Rack", "Belt", "Screw", "Motor",
     "involute_outline",
     "Text", "Point", "Number", "Vector", "Rotation", "Angle", "Dimension", "Line", "Curve",
-    "CenterOfMass", "Axes", "InstantCenter", "ScaleBar", "Callout",
+    "CenterOfMass", "Axes", "InstantCenter", "ScaleBar", "Callout", "Arc", "RightAngle",
     "Oblique", "Axes3D", "Circle3D", "Cylinder3D", "Box3D", "Rotation3D", "circle_points_3d",
 ]

@@ -21,24 +21,34 @@ from .primitives import Z_ANNOTATION, Z_LINK, Label, Style, arrow_head, directio
 
 
 class Oblique:
-    """Oblique projection: Y is drawn true size to the right, Z up, and X
-    recedes along ``angle`` degrees, shortened by ``ratio``. With the
-    defaults X points towards the reader (drawn down and to the left), the
-    usual right-handed view of textbooks."""
+    """Oblique projection: one axis (``depth``, X by default) recedes along
+    ``angle`` degrees, shortened by ``ratio``; the other two are drawn true
+    size, the first to the right and the second up. With the defaults X
+    points towards the reader (drawn down and to the left), Y to the right
+    and Z up, the usual right-handed view of textbooks; depth=1 draws X to
+    the right, Z up and Y receding."""
 
-    def __init__(self, angle: float = 215.0, ratio: float = 0.6):
+    def __init__(self, angle: float = 215.0, ratio: float = 0.6, depth: int = 0):
         self.d = g.polar(ratio, angle)
+        self.depth = depth
+        self.plane = [k for k in range(3) if k != depth]
 
     def __call__(self, x, y=None, z=None):
-        if y is None:
-            x, y, z = x
-        return float(x) * self.d + np.array([float(y), float(z)])
+        p = np.asarray(x, dtype=float) if y is None else np.array([x, y, z], dtype=float)
+        return p[self.depth] * self.d + np.array([p[self.plane[0]], p[self.plane[1]]])
 
     @property
     def view(self) -> np.ndarray:
         """Unit 3D vector pointing towards the viewer (faces whose normal
         has a positive component along it are visible)."""
-        k = np.array([1.0, -self.d[0], -self.d[1]])
+        k = np.zeros(3)
+        k[self.depth] = 1.0
+        k[self.plane[0]] = -self.d[0]
+        k[self.plane[1]] = -self.d[1]
+        # keep a right-handed sense: the depth axis comes out of the page
+        # when the other two are (right, up) in cyclic order
+        if (self.plane[0] - self.depth) % 3 != 1:
+            k = -k
         return k / np.linalg.norm(k)
 
 
@@ -88,8 +98,11 @@ class Axes3D(Element):
     length in mm on paper."""
 
     def __init__(self, proj, origin=(0, 0, 0), length=12.0, labels=("$X$", "$Y$", "$Z$"),
-                 color="ink"):
+                 color="ink", lengths=None, model_units=False):
+        """lengths: one length per axis; model_units=True gives them in
+        model units instead of mm on paper."""
         self.proj, self.o, self.length, self.labels, self.color = proj, origin, length, labels, color
+        self.lengths, self.model_units = lengths, model_units
 
     def build(self, ctx):
         th = ctx.theme
@@ -100,7 +113,8 @@ class Axes3D(Element):
                 continue
             e = np.zeros(3)
             e[k] = 1.0
-            tip = ctx.T(self.proj(o3 + e * self.length / ctx.s))
+            L = self.lengths[k] if self.lengths is not None else self.length
+            tip = ctx.T(self.proj(o3 + e * (L if self.model_units else L / ctx.s)))
             sym.arrow(ctx, o, tip, self.color, width=th.lw_normal * 1.2, z=Z_ANNOTATION)
             l2 = Label(tex=lab, color=self.color, priority=8)
             l2.candidates = ring_candidates(tip, gap=0.4, prefer=g.angle_between(o, tip), spread=1.5)

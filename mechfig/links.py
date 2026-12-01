@@ -28,7 +28,7 @@ def _hatch_path(ctx, path, z):
         sym.hatch_polygon(ctx, pl[0][0], z=z + 1e-4)
 
 
-def _number_label(ctx, n, a, b, side_clear, text=False):
+def _number_label(ctx, n, a, b, side_clear, text=False, side=None):
     """Circled link number (or, with text=True, a plain label such as a
     length) next to the segment a-b (paper mm)."""
     if text:
@@ -43,7 +43,8 @@ def _number_label(ctx, n, a, b, side_clear, text=False):
         out = []
         R = w / 2 if not text else abs(float(np.dot((w / 2, h / 2), np.abs(nrm))))
         for t, pen_t in ((0.5, 0.0), (0.38, 0.4), (0.62, 0.4), (0.27, 0.9), (0.73, 0.9)):
-            for sgn, pen_s in ((1, 0.0), (-1, 0.05)):
+            sides = ((1, 0.0), (-1, 0.05)) if side is None else ((side, 0.0), (-side, 3.0))
+            for sgn, pen_s in sides:
                 for extra, pen_e in ((0.0, 0.0), (1.2, 1.0)):
                     c = g.lerp(a, b, t) + sgn * (side_clear + 0.7 + R + extra) * nrm
                     out.append((c, pen_t + pen_s + pen_e))
@@ -80,10 +81,13 @@ class Bar(Element):
     width: bar width (mm on paper); fill/color override the theme.
     """
 
-    def __init__(self, a, b, number=None, width=None, fill=None, color=None, z=None, label=None):
+    def __init__(self, a, b, number=None, width=None, fill=None, color=None, z=None, label=None,
+                 side=None):
+        """side: +1 or -1 to prefer the number and label to the left or to
+        the right of a->b."""
         self.a, self.b = g.P(a), g.P(b)
         self.number, self.width, self.fill, self.color, self.z = number, width, fill, color, z
-        self.label = label
+        self.label, self.side = label, side
 
     def build(self, ctx):
         th = ctx.theme
@@ -98,9 +102,9 @@ class Bar(Element):
             sym.stadium(ctx.path(_link_style(ctx, self.fill, self.color), z=z), a, b, w)
             half = w / 2
         if self.number is not None:
-            _number_label(ctx, self.number, a, b, half)
+            _number_label(ctx, self.number, a, b, half, side=self.side)
         if self.label is not None:
-            _number_label(ctx, self.label, a, b, half, text=True)
+            _number_label(ctx, self.label, a, b, half, text=True, side=self.side)
 
 
 @register("plate")

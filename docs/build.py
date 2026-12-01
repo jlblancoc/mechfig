@@ -24,7 +24,7 @@ GROUPS = [
     ("Machine elements", ["spring", "damper", "cylinder", "shaft", "gear", "gear_side", "rack",
                           "belt", "screw", "motor"]),
     ("Annotations", ["text", "point", "number", "vector", "rotation", "angle", "dimension",
-                     "line", "curve", "cog", "axes", "ic", "scale_bar", "callout"]),
+                     "line", "curve", "arc", "right_angle", "cog", "axes", "ic", "scale_bar", "callout"]),
     ("3D sketches", ["axes3d", "circle3d", "cylinder3d", "box3d", "rotation3d"]),
 ]
 
