@@ -33,8 +33,16 @@ def _load():
 
 def _save():
     try:
+        # merge with what other processes saved meanwhile
+        try:
+            with open(_CACHE_FILE) as f:
+                disk = json.load(f)
+            for k, v in disk.items():
+                _cache.setdefault(k, v)
+        except (OSError, ValueError):
+            pass
         os.makedirs(os.path.dirname(_CACHE_FILE), exist_ok=True)
-        tmp = _CACHE_FILE + ".tmp"
+        tmp = f"{_CACHE_FILE}.{os.getpid()}.tmp"   # several processes may save at once
         with open(tmp, "w") as f:
             json.dump(_cache, f)
         os.replace(tmp, _CACHE_FILE)
