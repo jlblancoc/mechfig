@@ -124,7 +124,7 @@ def compile_pdf(tikz: str, theme, out_pdf: str, border_mm: float = 1.0):
         with open(os.path.join(d, "fig.tex"), "w") as f:
             f.write(src)
         r = subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "fig.tex"],
-                           cwd=d, capture_output=True, text=True)
+                           cwd=d, capture_output=True, text=True, encoding="utf-8", errors="replace")
         if r.returncode != 0:
             log = r.stdout
             i = log.find("\n!")

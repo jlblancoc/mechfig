@@ -98,7 +98,8 @@ def _run_latex(texts, preamble, font) -> dict:
             f.write("\n".join(lines))
         try:
             r = subprocess.run(["pdflatex", "-interaction=nonstopmode", "-draftmode", "m.tex"],
-                               cwd=d, capture_output=True, text=True, timeout=120)
+                               cwd=d, capture_output=True, text=True, encoding="utf-8",
+                               errors="replace", timeout=120)
         except (OSError, subprocess.TimeoutExpired):
             return {}
         log = r.stdout
