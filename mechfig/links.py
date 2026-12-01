@@ -371,12 +371,31 @@ class Slider(Element):
     units (default: three block lengths in total). side: -1 puts the ground
     to the right of the sliding direction (below, for angle 0), +1 to the
     left. pin: draws a revolute joint at the center of the block.
+    balls: the block rolls on balls (a linear bearing) on "one" side (the
+    ground side), on "both" sides, or False; by default (None) as set by
+    the theme (slider_balls): under the block on a ground guide, on both
+    sides otherwise.
     """
 
     def __init__(self, p, angle=0.0, guide="ground", extent=None, side=-1, pin=True, label=None,
-                 label_dir=None, size=None, number=None):
+                 label_dir=None, size=None, number=None, balls=None):
         self.p, self.angle, self.guide, self.extent, self.side = g.P(p), float(angle), guide, extent, side
         self.pin, self.label, self.label_dir, self.size, self.number = pin, label, label_dir, size, number
+        self.balls = balls
+
+    def _ball_sides(self, th):
+        b = self.balls
+        if b is None:
+            if not th.slider_balls:
+                return ()
+            b = "one" if self.guide == "ground" else "both"
+        if b is False or b == "none":
+            return ()
+        if b is True or b == "both":
+            return (1, -1) if self.guide != "ground" else (1,)
+        if b == "one":
+            return (1,)
+        raise ValueError(f"unknown balls option {b!r}")
 
     def build(self, ctx):
         th = ctx.theme
@@ -384,18 +403,55 @@ class Slider(Element):
         L, H = self.size or th.slider_size
         u = g.polar(1.0, self.angle)
         n = g.perp(u) * (1 if self.side > 0 else -1)   # towards the ground
+        sgn = 1 if self.side > 0 else -1
         if self.extent is None:
             e0 = e1 = 1.5 * L
         else:
             e0, e1 = ctx.L(self.extent[0]), ctx.L(self.extent[1])
+        sides = self._ball_sides(th)            # +1: ground side, -1: the other one
+        db = th.ball_diameter
+        xs = (-L / 4, L / 4) if L < 8.5 else (-L / 3, 0.0, L / 3)
+        z = Z_SLIDER + ctx.next_order()
         st = Style(stroke="ink", width=th.lw_normal, fill=th.slider_fill)
-        sym.rect(ctx.path(st, z=Z_SLIDER + ctx.next_order()), c, L, H, self.angle)
-        sgn = 1 if self.side > 0 else -1
+        ball_st = Style(stroke="ink", width=th.lw_normal * 0.8, fill="white")
+        through = self.guide in ("rod", None)    # a rod or a link passes through
+        if through:
+            if self.guide == "rod":
+                w = max(1.1, 0.32 * H)
+            elif th.link_style == "lines":
+                w = th.lw_line_link * 0.3515
+            else:
+                w = th.link_width
+            bore = w + (2 * db if sides else 0.0)
+            Hb = max(H, bore + 1.4) if sides else H
+            sym.rect(ctx.path(st, z=z), c, L, Hb, self.angle)
+            if sides:
+                # bore with the rod (or link) inside and the balls around it
+                sym.rect(ctx.path(Style(stroke="ink", width=th.lw_thin, fill="white"), z=z + 1e-4,
+                                  obstacle=False), c, L, bore, self.angle)
+                if self.guide == "rod":
+                    rod_st = Style(stroke="ink", width=th.lw_normal, fill=th.support_fill)
+                elif th.link_style == "lines":
+                    rod_st = Style(stroke=None, fill=th.link_line_color)
+                else:
+                    rod_st = Style(stroke="ink", width=th.lw_normal, fill=th.link_fill)
+                sym.rect(ctx.path(rod_st, z=z + 2e-4, obstacle=False), c, L, w, self.angle)
+                for s_ in sides:
+                    for x in xs:
+                        ctx.path(ball_st, z=z + 3e-4).circle(c + x * u + s_ * (w / 2 + db / 2) * n, db / 2)
+            H_eff = Hb
+        else:
+            sym.rect(ctx.path(st, z=z), c, L, H, self.angle)
+            for s_ in sides:
+                for x in xs:
+                    ctx.path(ball_st, z=z + 3e-4).circle(c + x * u + s_ * (H / 2 + db / 2) * n, db / 2)
+            H_eff = H + 2 * db * len(sides)
+        off = {s_: H / 2 + (db if s_ in sides and not through else 0.0) for s_ in (1, -1)}
         if self.guide == "ground":
-            sym.hatching(ctx, c + H / 2 * n - e0 * u, c + H / 2 * n + e1 * u, side=sgn)
+            sym.hatching(ctx, c + off[1] * n - e0 * u, c + off[1] * n + e1 * u, side=sgn)
         elif self.guide == "rails":
             for s_ in (1, -1):
-                sym.hatching(ctx, c + s_ * H / 2 * n - e0 * u, c + s_ * H / 2 * n + e1 * u,
+                sym.hatching(ctx, c + s_ * off[s_] * n - e0 * u, c + s_ * off[s_] * n + e1 * u,
                              side=s_ * sgn)
         elif self.guide == "rod":
             rw = max(1.1, 0.32 * H)
@@ -409,12 +465,12 @@ class Slider(Element):
         if self.pin:
             sym.pin(ctx, c)
         if self.label:
-            ctx.point_label(self.label, c, clearance=0.5 * math.hypot(L, H) - 0.6,
+            ctx.point_label(self.label, c, clearance=0.5 * math.hypot(L, H_eff) - 0.6,
                             prefer=self.label_dir)
         if self.number is not None:
             lab = Label(tex=f"${self.number}$", frame="circle", priority=30, font=th.font_small)
-            off = H / 2 + 2.6
-            lab.candidates = [(c + s_ * off * n + t * L * u, p_ + abs(t))
+            o = H_eff / 2 + 2.6
+            lab.candidates = [(c + s_ * o * n + t * L * u, p_ + abs(t))
                               for s_, p_ in ((-1, 0.0), (1, 0.2)) for t in (0.0, 0.5, -0.5, 1.0, -1.0)]
             ctx.add(lab)
 

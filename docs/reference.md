@@ -82,7 +82,7 @@ the theme). ground=False omits the hatched ground line.
 front=True draws the symbol over the links (for a pulley or a
 disc pivoted at its center).
 
-### `fig.slider(p, angle=0.0, guide='ground', extent=None, side=-1, pin=True, label=None, label_dir=None, size=None, number=None)`
+### `fig.slider(p, angle=0.0, guide='ground', extent=None, side=-1, pin=True, label=None, label_dir=None, size=None, number=None, balls=None)`
 
 Class `mf.Slider`.
 
@@ -94,6 +94,10 @@ link, a collar). extent: guide length before and after p, in model
 units (default: three block lengths in total). side: -1 puts the ground
 to the right of the sliding direction (below, for angle 0), +1 to the
 left. pin: draws a revolute joint at the center of the block.
+balls: the block rolls on balls (a linear bearing) on "one" side (the
+ground side), on "both" sides, or False; by default (None) as set by
+the theme (slider_balls): under the block on a ground guide, on both
+sides otherwise.
 
 ### `fig.slot(a, b, width=None, z=None)`
 
@@ -151,11 +155,15 @@ Hydraulic or pneumatic cylinder from a (base of the barrel) to b (end
 of the rod). barrel: barrel length as a fraction of |ab|; extension:
 fraction of the barrel covered by the rod.
 
-### `fig.shaft(a, b, diameter=1.6, center_line=True, label=None, label_at='b')`
+### `fig.shaft(a, b, diameter=1.6, center_line=True, label=None, label_at='b', style=None)`
 
 Class `mf.Shaft`.
 
 Shaft from a to b (side view), with a center line. diameter in mm.
+
+style: "block" (a narrow rectangle) or "line" (a single line, for
+schematics where gears are lines too); default from the theme
+(train_style).
 
 label: text at the end ``label_at`` ("a" or "b") of the shaft.
 
@@ -170,7 +178,7 @@ phase: angle (degrees) of the center line of a tooth. style: "teeth"
 (exact involute profile) or "circles" (pitch circle and addendum
 circle). pitch_circle: draws the pitch circle as a center line.
 
-### `fig.gear_side(center, diameter, face, angle=0.0, internal=False, web=1, label=None, label_dir=None, hub=True, half=False, fill=None, label_pos='end')`
+### `fig.gear_side(center, diameter, face, angle=0.0, internal=False, web=1, label=None, label_dir=None, hub=True, half=False, fill=None, label_pos='end', style=None)`
 
 Class `mf.GearSide`.
 
@@ -178,9 +186,13 @@ Gear seen from the side, for gear train schematics.
 
 center: point on the shaft axis; diameter (pitch) and face width in
 model units; angle: direction of the axis. internal=True draws a ring
-gear (teeth inside) with its web on the side given by web (+1/-1).
+gear (teeth inside) with its web on the side given by web (+1/-1, or 0
+for none).
 half=True draws only the half on the left of the axis direction (above
 it, for a horizontal axis), as in half-section schematics.
+style: "block" (rectangles) or "line" (each gear is a line along its
+diameter with short ticks at its ends, as in Avello's textbook); the
+default comes from the theme (train_style).
 
 label_pos: "end" puts the label beyond the end of the gear (as in
 compound train schematics), "side" next to its middle.

@@ -14,10 +14,12 @@ the same symbols and style. Private for now.
 
 - **Symbols**: links (outlined bars, plates, bent links, slotted bars, discs,
   free bodies), revolute joints, fixed pivots (triangle, pedestal, stem),
-  sliders on ground, on rails, on rods or on moving links, pins in slots,
+  sliders on ground, on rails, on rods or on moving links (rolling on balls
+  by default, on one or both sides), pins in slots,
   shaft bearings (ball, plain, generic), springs (zigzag, coil), dampers,
   hydraulic cylinders, gears with exact involute teeth, racks, gear train
-  schematics (side views, ring gears, half sections), belts, screws, motors,
+  schematics (side views as rectangles, or as lines with end ticks as in
+  Avello's textbook; ring gears, half sections), belts, screws, motors,
   and the structural supports of the stanli LaTeX package.
 - **Annotations**: velocity, acceleration, force, reaction (wavy) and inertia
   (dashed) vectors, angular velocities and moments, angles, dimensions,
@@ -82,6 +84,10 @@ its size was set in Python).
 | ![](docs/img/free_body.png) | ![](docs/img/momentum3d.png) |
 | ![](docs/img/gearbox.png) | ![](docs/img/planetary.png) |
 | ![](docs/img/belt_rolling.png) | ![](docs/img/exam_bw.png) |
+
+Gear trains in "line" style (`Theme.copy(train_style="line")`):
+
+![Gear trains as lines](docs/img/gear_trains_lines.png)
 
 Symbol catalog:
 

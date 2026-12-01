@@ -45,6 +45,13 @@ class Theme:
     pin_fill: str = "white"
     slider_size: tuple = (6.0, 3.6)   # block length x height (mm)
     slider_fill: str = "sliderfill"
+    slider_balls: bool = True    # sliders roll on balls (a linear bearing)
+    ball_diameter: float = 1.15  # (mm)
+
+    # ---- gear trains ----
+    train_style: str = "block"   # side views: "block" (rectangles) or "line"
+    lw_gear: float = 1.6         # gears and shafts in "line" style (pt)
+    gear_tick: float = 2.6       # length of the end ticks in "line" style (mm)
 
     # ---- ground ----
     hatch_spacing: float = 1.3   # distance between hatch lines (mm)

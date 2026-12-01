@@ -123,20 +123,28 @@ class Cylinder(Element):
 
 @register("shaft")
 class Shaft(Element):
-    """Shaft from a to b (side view), with a center line. diameter in mm."""
+    """Shaft from a to b (side view), with a center line. diameter in mm.
 
-    def __init__(self, a, b, diameter=1.6, center_line=True, label=None, label_at="b"):
+    style: "block" (a narrow rectangle) or "line" (a single line, for
+    schematics where gears are lines too); default from the theme
+    (train_style).
+    """
+
+    def __init__(self, a, b, diameter=1.6, center_line=True, label=None, label_at="b", style=None):
         """label: text at the end ``label_at`` ("a" or "b") of the shaft."""
         self.a, self.b, self.d, self.center_line, self.label = g.P(a), g.P(b), diameter, center_line, label
-        self.label_at = label_at
+        self.label_at, self.style = label_at, style
 
     def build(self, ctx):
         th = ctx.theme
         a, b = ctx.T(self.a), ctx.T(self.b)
         ang = g.angle_between(a, b)
-        sym.rect(ctx.path(Style(stroke="ink", width=th.lw_normal, fill=th.link_fill), z=Z_LINK - 1),
-                 (a + b) / 2, g.dist(a, b), self.d, ang)
-        if self.center_line:
+        if (self.style or th.train_style) == "line":
+            ctx.path(Style(stroke="ink", width=th.lw_gear * 0.7, cap="butt"), z=Z_LINK - 1).move(a).line(b)
+        else:
+            sym.rect(ctx.path(Style(stroke="ink", width=th.lw_normal, fill=th.link_fill), z=Z_LINK - 1),
+                     (a + b) / 2, g.dist(a, b), self.d, ang)
+        if self.center_line and (self.style or th.train_style) != "line":
             u = g.unit(b - a)
             ctx.path(Style(stroke="construction", width=th.lw_thin, dash="dashdot", cap="butt"),
                      z=Z_CONSTRUCTION, obstacle=False).move(a - 2.5 * u).line(b + 2.5 * u)
@@ -153,19 +161,48 @@ class GearSide(Element):
 
     center: point on the shaft axis; diameter (pitch) and face width in
     model units; angle: direction of the axis. internal=True draws a ring
-    gear (teeth inside) with its web on the side given by web (+1/-1).
+    gear (teeth inside) with its web on the side given by web (+1/-1, or 0
+    for none).
     half=True draws only the half on the left of the axis direction (above
     it, for a horizontal axis), as in half-section schematics.
+    style: "block" (rectangles) or "line" (each gear is a line along its
+    diameter with short ticks at its ends, as in Avello's textbook); the
+    default comes from the theme (train_style).
     """
 
     def __init__(self, center, diameter, face, angle=0.0, internal=False, web=1, label=None,
-                 label_dir=None, hub=True, half=False, fill=None, label_pos="end"):
+                 label_dir=None, hub=True, half=False, fill=None, label_pos="end", style=None):
         """label_pos: "end" puts the label beyond the end of the gear (as in
         compound train schematics), "side" next to its middle."""
         self.label_pos = label_pos
         self.c, self.d, self.face, self.angle = g.P(center), float(diameter), float(face), float(angle)
         self.internal, self.web, self.label, self.label_dir, self.hub = internal, web, label, label_dir, hub
-        self.half, self.fill = half, fill
+        self.half, self.fill, self.style = half, fill, style
+
+    def _build_line(self, ctx, c, R, b, u, n, sides, z):
+        th = ctx.theme
+        st = Style(stroke="ink", width=th.lw_gear, cap="butt")
+        t = b if b > 1.2 else th.gear_tick
+        p = ctx.path(st, z=z)
+        if not self.internal:
+            # line along the diameter with a tick at each end
+            ends = [c + s_ * R * n for s_ in sides]
+            p.move(c if self.half else ends[1]).line(ends[0])
+            for e in ends:
+                p.move(e - t / 2 * u).line(e + t / 2 * u)
+        else:
+            # ring: the rim goes outwards from the pitch radius (tick at its
+            # inner end); with web=+1/-1 a bracket joins it to its shaft on
+            # that side, with web=0 it is left free (to fix it to the ground)
+            rim = max(2.5, 0.18 * R)
+            off = self.web * max(t, 4.0)
+            for s_ in sides:
+                e = c + s_ * R * n
+                o = c + s_ * (R + rim) * n
+                p.move(e - t / 2 * u).line(e + t / 2 * u)
+                p.move(e).line(o)
+                if self.web:
+                    p.line(o + off * u).line(c + off * u)
 
     def build(self, ctx):
         th = ctx.theme
@@ -177,7 +214,9 @@ class GearSide(Element):
         st = Style(stroke="ink", width=th.lw_normal, fill=self.fill or th.link_fill)
         z = Z_LINK + ctx.next_order()
         sides = (1,) if self.half else (1, -1)
-        if not self.internal:
+        if (self.style or th.train_style) == "line":
+            self._build_line(ctx, c, R, b, u, n, sides, z)
+        elif not self.internal:
             if self.half:
                 sym.rect(ctx.path(st, z=z), c + R / 2 * n, b, R, self.angle)
             else:

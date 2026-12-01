@@ -16,7 +16,7 @@ from mechfig.element import REGISTRY  # noqa: E402
 
 IMG = os.path.join(ROOT, "docs", "img")
 EXAMPLES = ["fourbar", "double_slider", "quick_return", "free_body", "gearbox", "planetary",
-            "belt_rolling", "momentum3d", "exam_bw"]
+            "belt_rolling", "momentum3d", "exam_bw", "gear_trains_lines"]
 
 GROUPS = [
     ("Links", ["bar", "plate", "bent", "slotted_bar", "disc", "body", "block"]),
