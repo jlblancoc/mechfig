@@ -10,8 +10,8 @@ import numpy as np
 from . import geometry as g
 from . import symbols as sym
 from .element import Element, register
-from .primitives import (Z_ANNOTATION, Z_BACK, Z_CONSTRUCTION, Z_PIN, Z_TRACE, Label, Style,
-                         arrow_head, ring_candidates)
+from .primitives import (Z_ANNOTATION, Z_BACK, Z_CONSTRUCTION, Z_PIN, Z_SLIDER, Z_TRACE, Label,
+                         Style, arrow_head, direction, ring_candidates)
 
 VECTOR_COLORS = {"velocity": "velocity", "acceleration": "acceleration", "force": "force",
                  "reaction": "reaction", "inertia": "inertia", "moment": "moment",
@@ -90,6 +90,11 @@ class Vector(Element):
     The vector is ``v`` in model units, or ``length`` mm on paper along
     ``angle`` degrees. kind: "velocity", "acceleration", "force",
     "reaction" (wavy shaft), "inertia" (dashed), "generic" or "highlight".
+
+    Convention for free body diagrams: use "reaction" (wavy) only for forces
+    whose direction is unknown; a force of known direction (a component, a
+    normal or friction force, a force along a two-force member, a weight)
+    is a straight arrow ("force", or "generic" for black).
     """
 
     def __init__(self, p, v=None, label=None, kind="generic", to=False, angle=None, length=None,
@@ -169,7 +174,7 @@ class Rotation(Element):
         color = self.color or VECTOR_COLORS.get(self.kind, self.kind)
         sym.arc_arrow(ctx, c, self.radius, a0, a1, color, width=ctx.theme.lw_normal * 1.2)
         if self.label:
-            mid = (a0 + a1) / 2 if self.label_dir is None else self.label_dir
+            mid = (a0 + a1) / 2 if self.label_dir is None else direction(self.label_dir)
             lab = Label(tex=self.label, color=color, priority=15)
             lab.candidates = ring_candidates(c + g.polar(self.radius, mid), gap=0.6, prefer=mid,
                                              spread=0.8)
@@ -221,7 +226,7 @@ class Angle(Element):
             ctx.path(Style(stroke=self.color, width=th.lw_normal), z=Z_ANNOTATION).arc(
                 c, r, a0, a0 + sweep)
         if self.label:
-            mid = a0 + sweep / 2 if self.label_dir is None else self.label_dir
+            mid = a0 + sweep / 2 if self.label_dir is None else direction(self.label_dir)
             lab = Label(tex=self.label, color=self.color, priority=12)
 
             def cands(w, h, mid=mid):
@@ -251,11 +256,14 @@ class Dimension(Element):
     """
 
     def __init__(self, a, b, label=None, offset=6.0, kind="aligned", color="dimension", gap=0.8,
-                 text_side=1):
+                 text_side=1, upright=False):
         """gap: free space (mm) between the dimensioned points and the
-        start of the extension lines, which are drawn behind everything."""
+        start of the extension lines, which are drawn behind everything.
+        upright=True keeps the text horizontal (better for short labels
+        such as "h" on vertical dimensions); text_side=-1 puts the text on
+        the other side of the dimension line."""
         self.a, self.b, self.label, self.offset, self.kind = g.P(a), g.P(b), label, offset, kind
-        self.color, self.gap, self.text_side = color, gap, text_side
+        self.color, self.gap, self.text_side, self.upright = color, gap, text_side, upright
 
     def build(self, ctx):
         th = ctx.theme
@@ -280,6 +288,7 @@ class Dimension(Element):
                     .line(p + (d + s * 1.2) * n)
         L = g.dist(pa, pb)
         hl, hw = th.dim_arrow_length, th.dim_arrow_width
+        n0 = len(ctx.paths)
         if L > 2.6 * hl:
             sym.arrow(ctx, pa, pb, self.color, width=th.lw_thin, kind="triangle", start_head=True,
                       head_length=hl, head_width=hw, z=Z_ANNOTATION)
@@ -287,6 +296,8 @@ class Dimension(Element):
             ctx.path(st, z=Z_ANNOTATION).move(pa - 2.2 * hl * u).line(pb + 2.2 * hl * u)
             ctx.add(arrow_head(pa, g.angle_of(u), hl, hw, self.color, "triangle", z=Z_ANNOTATION))
             ctx.add(arrow_head(pb, g.angle_of(-u), hl, hw, self.color, "triangle", z=Z_ANNOTATION))
+        for p_ in ctx.paths[n0:]:
+            p_.body = True      # its own text may touch them
         if self.label:
             ang = g.angle_of(u)
             # readable text: rotate between -90 and 90 degrees
@@ -295,20 +306,24 @@ class Dimension(Element):
                 rot -= 180
             while rot <= -90:
                 rot += 180
-            lab = Label(tex=self.label, color=self.color, priority=5, rotate=rot)
+            if self.upright:
+                rot = 0.0
+            lab = Label(tex=self.label, color=self.color, priority=5, rotate=rot, ignore_owner=True)
             mid = (pa + pb) / 2
             side = n if self.text_side >= 0 else -n
-            # text above the line, in the direction of the rotated "up"
-            up = g.polar(1.0, rot + 90)
+            # text beside the line, on the side given by text_side
+            up = side if self.upright else g.polar(1.0, rot + 90)
             if float(np.dot(up, side)) < 0:
                 up = -up
 
             def cands(w, h, mid=mid, up=up):
-                hh = (lab.h + lab.d) / 2
+                if self.upright:
+                    ext = (w / 2) * abs(up[0]) + (h / 2) * abs(up[1])
+                else:
+                    ext = (lab.h + lab.d) / 2
                 out = []
                 for t, pt in ((0.0, 0.0), (0.25, 1.0), (-0.25, 1.0)):
-                    c0 = mid + t * L * u + (hh + 0.5) * up
-                    out.append((c0, pt))
+                    out.append((mid + t * L * u + (ext + 0.5) * up, pt))
                 return out
 
             lab.candidates = cands
@@ -334,8 +349,11 @@ class Line(Element):
         "thick": dict(stroke="ink", w="lw_thick", dash=None),
     }
 
-    def __init__(self, a, b, style="construction", extend=0.0, color=None, label=None):
+    def __init__(self, a, b, style="construction", extend=0.0, color=None, label=None, front=False):
+        """front=True draws the line over the links (edges and details
+        drawn on a body)."""
         self.a, self.b, self.style, self.extend, self.color, self.label = g.P(a), g.P(b), style, extend, color, label
+        self.front = front
 
     def build(self, ctx):
         th = ctx.theme
@@ -345,8 +363,8 @@ class Line(Element):
         a, b = a - self.extend * u, b + self.extend * u
         st = Style(stroke=self.color or s["stroke"], width=getattr(th, s["w"]), dash=s["dash"],
                    cap="butt" if s["dash"] else "round")
-        ctx.path(st, z=Z_CONSTRUCTION, obstacle=self.style not in ("construction", "center")) \
-            .move(a).line(b)
+        ctx.path(st, z=Z_SLIDER - 0.5 if self.front else Z_CONSTRUCTION,
+                 obstacle=self.style not in ("construction", "center")).move(a).line(b)
         if self.label:
             ctx.point_label(self.label, b, prefer=g.angle_of(u), color=self.color or s["stroke"])
 
@@ -360,7 +378,9 @@ class Curve(Element):
     """
 
     def __init__(self, points, smooth=True, closed=False, style="trace", color=None, width=None,
-                 arrow=False, label=None):
+                 arrow=False, label=None, front=False):
+        """front=True draws the curve over the links."""
+        self.front = front
         self.points = [g.P(p) for p in points]
         self.smooth, self.closed, self.style, self.color, self.width = smooth, closed, style, color, width
         self.arrow, self.label = arrow, label
@@ -376,6 +396,8 @@ class Curve(Element):
             st = Style(stroke=self.color or s["stroke"], width=self.width or getattr(th, s["w"]),
                        dash=s["dash"])
             z = Z_CONSTRUCTION
+        if self.front:
+            z = Z_SLIDER - 0.5
         p = ctx.path(st, z=z, obstacle=True)
         if self.smooth and len(pts) > 2:
             if self.closed:
@@ -476,13 +498,23 @@ class Callout(Element):
     ("contact point", "rolling"...). distance: rough length of the leader
     (mm); direction: preferred side (degrees or a name like "above left")."""
 
-    def __init__(self, p, tex, direction=None, distance=7.0, small=True):
+    def __init__(self, p, tex, direction=None, distance=7.0, small=True, also=(), circles=False):
+        """also: more points the text refers to (one leader to each);
+        circles=True marks every target with a small circle."""
         self.p, self.tex, self.direction, self.distance, self.small = g.P(p), tex, direction, distance, small
+        self.also = [g.P(q) for q in also]
+        self.circles = circles
 
     def build(self, ctx):
         c = ctx.T(self.p)
+        targets = [c] + [ctx.T(q) for q in self.also]
         lab = Label(tex=self.tex, priority=40, font=ctx.theme.font_small if self.small else "")
-        lab.candidates = ring_candidates(c, gap=self.distance, prefer=self.direction, spread=0.5,
+        lab.candidates = ring_candidates(np.mean(targets, axis=0) if len(targets) > 1 else c,
+                                         gap=self.distance, prefer=self.direction, spread=0.5,
                                          steps=(0.0, 1.5, 3.0, 5.0))
-        lab.leader = c
+        lab.leader = targets
         ctx.add(lab)
+        if self.circles:
+            for t in targets:
+                ctx.path(Style(stroke="ink", width=ctx.theme.lw_normal), z=Z_ANNOTATION,
+                         obstacle=False).circle(t, 1.1)

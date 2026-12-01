@@ -306,3 +306,17 @@ def rect_overlap_area(r1, r2) -> float:
     w = min(r1[2], r2[2]) - max(r1[0], r2[0])
     h = min(r1[3], r2[3]) - max(r1[1], r2[1])
     return max(w, 0.0) * max(h, 0.0)
+
+
+def spline_points(points: Sequence, n: int = 12, closed: bool = False, tension: float = 0.5):
+    """Points along the smooth curve through ``points`` (Catmull-Rom), n per
+    segment; handy to build outlines that mix curves and straight parts."""
+    out = []
+    for p0, c1, c2, p1 in catmull_rom(points, closed=closed, tension=tension):
+        for i in range(n):
+            t = i / n
+            out.append((1 - t) ** 3 * p0 + 3 * (1 - t) ** 2 * t * c1 + 3 * (1 - t) * t * t * c2
+                       + t ** 3 * p1)
+    if not closed:
+        out.append(P(points[-1]))
+    return out

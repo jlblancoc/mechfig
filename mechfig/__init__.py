@@ -27,10 +27,10 @@ from .annotations import (Angle, Axes, Callout, CenterOfMass, Curve, Dimension, 
 from .element import Element, install, register
 from .figure import Figure
 from .links import (Bar, Bearing, BentLink, Block, Body, Disc, Ground, Pin, Pivot, Plate, Slider,
-                    Slot, SlottedBar, Support)
+                    Slot, SlottedBar, Support, Wheel)
 from .machine import (Belt, Cylinder, Damper, Gear, GearSide, Motor, Rack, Screw, Shaft, Spring,
                       involute_outline)
-from .threed import Axes3D, Circle3D, Cylinder3D, Oblique
+from .threed import Axes3D, Box3D, Circle3D, Cylinder3D, Oblique, Rotation3D, circle_points_3d
 from .theme import Theme
 
 install(Figure)
@@ -40,10 +40,10 @@ __version__ = "0.1.0"
 __all__ = [
     "Figure", "Theme", "Element", "register", "geometry", "kin",
     "Bar", "Plate", "BentLink", "SlottedBar", "Disc", "Body", "Block",
-    "Pin", "Pivot", "Ground", "Slider", "Slot", "Bearing", "Support",
+    "Pin", "Pivot", "Ground", "Slider", "Slot", "Bearing", "Support", "Wheel",
     "Spring", "Damper", "Cylinder", "Shaft", "GearSide", "Gear", "Rack", "Belt", "Screw", "Motor",
     "involute_outline",
     "Text", "Point", "Number", "Vector", "Rotation", "Angle", "Dimension", "Line", "Curve",
     "CenterOfMass", "Axes", "InstantCenter", "ScaleBar", "Callout",
-    "Oblique", "Axes3D", "Circle3D", "Cylinder3D",
+    "Oblique", "Axes3D", "Circle3D", "Cylinder3D", "Box3D", "Rotation3D", "circle_points_3d",
 ]

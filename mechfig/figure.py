@@ -60,10 +60,9 @@ class Ctx:
         return self.add(lab)
 
 
-def _leader(theme, lab):
-    """Leader line from the label box to its target, with a small arrow."""
+def _leader(theme, lab, t):
+    """Leader line from the label box to the target t, with a small arrow."""
     x0, y0, x1, y1 = lab.rect
-    t = lab.leader
     c = lab.center
     # start on the box border, on the segment from the center to the target
     d = t - c
@@ -178,7 +177,9 @@ class Figure:
         place_labels([l for l in ctx.labels if l.pos is None], obs, frame)
         for l in ctx.labels:
             if l.leader is not None:
-                ctx.paths.extend(_leader(th, l))
+                targets = l.leader if isinstance(l.leader, list) else [l.leader]
+                for t in targets:
+                    ctx.paths.extend(_leader(th, l, g.P(t)))
         items = sorted(ctx.paths + ctx.labels, key=lambda it: it.z)
         return items, self._bbox(ctx.paths, ctx.labels), s
 

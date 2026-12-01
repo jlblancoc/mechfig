@@ -21,8 +21,8 @@ the same symbols and style. Private for now.
   schematics (side views as rectangles, or as lines with end ticks as in
   Avello's textbook; ring gears, half sections), belts, screws, motors,
   and the structural supports of the stanli LaTeX package.
-- **Annotations**: velocity, acceleration, force, reaction (wavy) and inertia
-  (dashed) vectors, angular velocities and moments, angles, dimensions,
+- **Annotations**: velocity, acceleration, force, reaction (wavy: only for
+  forces of unknown direction) and inertia (dashed) vectors, angular velocities and moments, angles, dimensions,
   centers of mass, instant centers, axes, center lines, traces, callouts with
   leader arrows, scale bars, simple 3D sketches (oblique projection).
 - **Automatic label placement**: every label is measured with pdfLaTeX

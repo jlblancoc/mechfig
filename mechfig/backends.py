@@ -35,7 +35,14 @@ class TikzWriter:
         if name in self.theme.colors:
             self.used_colors.add(name)
             return _color_name(name)
-        return name   # any xcolor expression
+        # an xcolor expression such as "linkfill!80!black": map the theme
+        # colors it mentions
+        parts = name.split("!")
+        for i, p in enumerate(parts):
+            if p in self.theme.colors:
+                self.used_colors.add(p)
+                parts[i] = _color_name(p)
+        return "!".join(parts)
 
     def path(self, p: Path) -> str:
         st = p.style

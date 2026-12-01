@@ -43,6 +43,13 @@ Class `mf.Disc`.
 
 Disc or wheel of radius r (model units).
 
+### `fig.wheel(center, r, tire=0.22, number=None, center_pin=True, z=None)`
+
+Class `mf.Wheel`.
+
+Wheel with a tire (a dark ring), a rim and a hub with its axle: r is
+the outer radius (model units).
+
 ### `fig.body(points, smooth=True, fill=None, color=None, number=None, z=None, tension=0.5, number_at=None, hatch=False)`
 
 Class `mf.Body`.
@@ -82,7 +89,7 @@ the theme). ground=False omits the hatched ground line.
 front=True draws the symbol over the links (for a pulley or a
 disc pivoted at its center).
 
-### `fig.slider(p, angle=0.0, guide='ground', extent=None, side=-1, pin=True, label=None, label_dir=None, size=None, number=None, balls=None)`
+### `fig.slider(p, angle=0.0, guide='ground', extent=None, side=-1, pin=True, label=None, label_dir=None, size=None, number=None, balls=None, number_at=None)`
 
 Class `mf.Slider`.
 
@@ -98,6 +105,9 @@ balls: the block rolls on balls (a linear bearing) on "one" side (the
 ground side), on "both" sides, or False; by default (None) as set by
 the theme (slider_balls): under the block on a ground guide, on both
 sides otherwise.
+
+number_at: point (model units) for the link number, if the
+automatic position is not good.
 
 ### `fig.slot(a, b, width=None, z=None)`
 
@@ -260,6 +270,11 @@ The vector is ``v`` in model units, or ``length`` mm on paper along
 ``angle`` degrees. kind: "velocity", "acceleration", "force",
 "reaction" (wavy shaft), "inertia" (dashed), "generic" or "highlight".
 
+Convention for free body diagrams: use "reaction" (wavy) only for forces
+whose direction is unknown; a force of known direction (a component, a
+normal or friction force, a force along a two-force member, a weight)
+is a straight arrow ("force", or "generic" for black).
+
 label_at: "end" (next to the free end) or "middle" (beside the
 shaft, as usual for position vectors). offset: gap (mm) between the
 point and the vector.
@@ -285,7 +300,7 @@ arrow: None, "end", "start" or "both". reference: draws a dashed line of
 that length (mm) along direction a (useful for angles measured from the
 horizontal).
 
-### `fig.dimension(a, b, label=None, offset=6.0, kind='aligned', color='dimension', gap=0.8, text_side=1)`
+### `fig.dimension(a, b, label=None, offset=6.0, kind='aligned', color='dimension', gap=0.8, text_side=1, upright=False)`
 
 Class `mf.Dimension`.
 
@@ -297,8 +312,11 @@ left of a->b (above, for a horizontal dimension from left to right).
 
 gap: free space (mm) between the dimensioned points and the
 start of the extension lines, which are drawn behind everything.
+upright=True keeps the text horizontal (better for short labels
+such as "h" on vertical dimensions); text_side=-1 puts the text on
+the other side of the dimension line.
 
-### `fig.line(a, b, style='construction', extend=0.0, color=None, label=None)`
+### `fig.line(a, b, style='construction', extend=0.0, color=None, label=None, front=False)`
 
 Class `mf.Line`.
 
@@ -308,7 +326,10 @@ style: "construction" (thin dashed gray), "center" (dash-dot center
 line), "hidden" (dashed), "thin", "normal" or "thick". extend: extra
 length (mm) at both ends.
 
-### `fig.curve(points, smooth=True, closed=False, style='trace', color=None, width=None, arrow=False, label=None)`
+front=True draws the line over the links (edges and details
+drawn on a body).
+
+### `fig.curve(points, smooth=True, closed=False, style='trace', color=None, width=None, arrow=False, label=None, front=False)`
 
 Class `mf.Curve`.
 
@@ -316,6 +337,8 @@ Curve through points (a coupler curve, a trajectory...).
 
 smooth: Catmull-Rom spline through the points. style: "trace" (theme
 color "path"), or any style of ``Line``. arrow: arrow head at the end.
+
+front=True draws the curve over the links.
 
 ### `fig.cog(p, label=None, label_dir=None, radius=None)`
 
@@ -342,7 +365,7 @@ Class `mf.ScaleBar`.
 Scale bar for graphical constructions (velocity or force polygons):
 a bar of ``length`` model units starting at p, with its label.
 
-### `fig.callout(p, tex, direction=None, distance=7.0, small=True)`
+### `fig.callout(p, tex, direction=None, distance=7.0, small=True, also=(), circles=False)`
 
 Class `mf.Callout`.
 
@@ -350,24 +373,50 @@ Text placed away from a point and joined to it by a leader arrow
 ("contact point", "rolling"...). distance: rough length of the leader
 (mm); direction: preferred side (degrees or a name like "above left").
 
+also: more points the text refers to (one leader to each);
+circles=True marks every target with a small circle.
+
 ## 3D sketches
 
 ### `fig.axes3d(proj, origin=(0, 0, 0), length=12.0, labels=('$X$', '$Y$', '$Z$'), color='ink')`
 
 Class `mf.Axes3D`.
 
-Three axes X, Y, Z at origin (3D point) with the projection proj.
+Three axes X, Y, Z at origin (3D point) with the projection proj;
+length in mm on paper.
 
 ### `fig.circle3d(proj, c, r, axis=2, fill=None, style='normal', z=None)`
 
 Class `mf.Circle3D`.
 
-Circle of radius r centered at c (3D), normal to the axis ``axis``
-(0, 1 or 2 for X, Y, Z), projected with proj. fill: fills the ellipse.
+Circle of radius r centered at c (3D), normal to ``axis`` (0, 1 or 2
+for X, Y, Z, or any 3D vector), projected with proj. fill: fills the
+ellipse; style "hidden" draws it dashed.
 
-### `fig.cylinder3d(proj, a, b, r, axis=1, fill=None, z=None)`
+### `fig.cylinder3d(proj, a, b, r, axis=None, fill=None, end_fill=None, z=None)`
 
 Class `mf.Cylinder3D`.
 
-Cylinder (a shaft, a disc) between 3D points a and b along a
-coordinate axis (0, 1 or 2), radius r, shaded with ``fill``.
+Cylinder (a shaft, a disc, a drum) between 3D points a and b, radius
+r, along any direction. The side is shaded from ``fill`` (default: the
+link color) and the end face that faces the viewer is filled with
+``end_fill`` (default: the link color).
+
+axis is kept for compatibility: the axis is always b - a.
+
+### `fig.box3d(proj, origin, size, fill=None, z=None)`
+
+Class `mf.Box3D`.
+
+Rectangular box with a corner at ``origin`` (3D) and edges ``size`` =
+(dx, dy, dz) along X, Y, Z; only the faces seen by the viewer are drawn,
+each with its own shade of ``fill``.
+
+### `fig.rotation3d(proj, c, axis, r, label=None, start=0.0, sweep=270.0, kind='velocity', color=None, label_dir=None)`
+
+Class `mf.Rotation3D`.
+
+Curved arrow about an axis in 3D (angular velocity, right-hand rule):
+an arc of radius r (model units) centered at c, in the plane normal to
+``axis`` (index or vector), from ``start`` sweeping ``sweep`` degrees
+(positive: counterclockwise seen from the tip of the axis).

@@ -224,6 +224,29 @@ class Disc(Element):
             inside_number(ctx, self.number, c, 0.7 * r)
 
 
+@register("wheel")
+class Wheel(Element):
+    """Wheel with a tire (a dark ring), a rim and a hub with its axle: r is
+    the outer radius (model units)."""
+
+    def __init__(self, center, r, tire=0.22, number=None, center_pin=True, z=None):
+        self.c, self.r, self.tire, self.number, self.center_pin, self.z = g.P(center), float(r), tire, number, center_pin, z
+
+    def build(self, ctx):
+        th = ctx.theme
+        c, r = ctx.T(self.c), ctx.L(self.r)
+        z = (Z_LINK if self.z is None else self.z) + ctx.next_order()
+        ctx.path(Style(stroke="ink", width=th.lw_normal, fill="ink!75"), z=z).circle(c, r).body = True
+        ctx.path(Style(stroke="ink", width=th.lw_normal, fill=th.link_fill), z=z + 1e-4).circle(
+            c, r * (1 - self.tire))
+        ctx.path(Style(stroke="ink", width=th.lw_normal * 0.8, fill=th.slider_fill), z=z + 2e-4).circle(
+            c, 0.32 * r)
+        if self.center_pin:
+            sym.pin(ctx, c)
+        if self.number is not None:
+            inside_number(ctx, self.number, c, 0.55 * r)
+
+
 @register("body")
 class Body(Element):
     """Free closed shape through points (smooth by default): cams, curved
@@ -378,7 +401,10 @@ class Slider(Element):
     """
 
     def __init__(self, p, angle=0.0, guide="ground", extent=None, side=-1, pin=True, label=None,
-                 label_dir=None, size=None, number=None, balls=None):
+                 label_dir=None, size=None, number=None, balls=None, number_at=None):
+        """number_at: point (model units) for the link number, if the
+        automatic position is not good."""
+        self.number_at = None if number_at is None else g.P(number_at)
         self.p, self.angle, self.guide, self.extent, self.side = g.P(p), float(angle), guide, extent, side
         self.pin, self.label, self.label_dir, self.size, self.number = pin, label, label_dir, size, number
         self.balls = balls
@@ -470,8 +496,12 @@ class Slider(Element):
         if self.number is not None:
             lab = Label(tex=f"${self.number}$", frame="circle", priority=30, font=th.font_small)
             o = H_eff / 2 + 2.6
-            lab.candidates = [(c + s_ * o * n + t * L * u, p_ + abs(t))
-                              for s_, p_ in ((-1, 0.0), (1, 0.2)) for t in (0.0, 0.5, -0.5, 1.0, -1.0)]
+            if self.number_at is not None:
+                lab.candidates = [(ctx.T(self.number_at), 0.0)]
+            else:
+                lab.candidates = [(c + s_ * (o + k) * n + t * L * u, p_ + abs(t) + 0.8 * k)
+                                  for s_, p_ in ((-1, 0.0), (1, 0.2))
+                                  for t in (0.0, 0.5, -0.5, 1.0, -1.0) for k in (0.0, 2.0, 4.0)]
             ctx.add(lab)
 
 

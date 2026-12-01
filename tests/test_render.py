@@ -19,7 +19,7 @@ def no_latex(monkeypatch):
 SAMPLES = {
     "bar": ((0, 0), (10, 5)), "plate": ([(0, 0), (10, 0), (5, 6)],), "bent": ([(0, 0), (5, 0), (8, 4)],),
     "slotted_bar": ((0, 0), (10, 0)), "disc": ((0, 0), 4), "body": ([(0, 0), (6, 0), (5, 5), (0, 4)],),
-    "block": ((0, 0), 8, 4), "pin": ((0, 0),), "pivot": ((0, 0),), "slider": ((0, 0),),
+    "block": ((0, 0), 8, 4), "wheel": ((0, 0), 5), "pin": ((0, 0),), "pivot": ((0, 0),), "slider": ((0, 0),),
     "slot": ((0, 0), (5, 0)), "ground": ((0, 0), (10, 0)), "bearing": ((0, 0),), "support": ((0, 0),),
     "spring": ((0, 0), (20, 0)), "damper": ((0, 0), (20, 0)), "cylinder": ((0, 0), (20, 5)),
     "shaft": ((0, 0), (20, 0)), "gear": ((0, 0), 12, 1.0), "gear_side": ((0, 0), 10, 4),
@@ -31,6 +31,7 @@ SAMPLES = {
     "axes": ((0, 0),), "ic": ((0, 0), "$I$"), "scale_bar": ((0, 0), 5, "1 m/s"),
     "callout": ((0, 0), "contact"), "axes3d": (mf.Oblique(),),
     "circle3d": (mf.Oblique(), (0, 0, 0), 5), "cylinder3d": (mf.Oblique(), (0, 0, 0), (0, 10, 0), 3),
+    "box3d": (mf.Oblique(), (0, 0, 0), (4, 6, 3)), "rotation3d": (mf.Oblique(), (0, 0, 0), (0, 0, 1), 4, r"$\omega$"),
 }
 
 

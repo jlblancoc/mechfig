@@ -19,13 +19,13 @@ EXAMPLES = ["fourbar", "double_slider", "quick_return", "free_body", "gearbox", 
             "belt_rolling", "momentum3d", "exam_bw", "gear_trains_lines"]
 
 GROUPS = [
-    ("Links", ["bar", "plate", "bent", "slotted_bar", "disc", "body", "block"]),
+    ("Links", ["bar", "plate", "bent", "slotted_bar", "disc", "wheel", "body", "block"]),
     ("Joints and ground", ["pin", "pivot", "slider", "slot", "ground", "bearing", "support"]),
     ("Machine elements", ["spring", "damper", "cylinder", "shaft", "gear", "gear_side", "rack",
                           "belt", "screw", "motor"]),
     ("Annotations", ["text", "point", "number", "vector", "rotation", "angle", "dimension",
                      "line", "curve", "cog", "axes", "ic", "scale_bar", "callout"]),
-    ("3D sketches", ["axes3d", "circle3d", "cylinder3d"]),
+    ("3D sketches", ["axes3d", "circle3d", "cylinder3d", "box3d", "rotation3d"]),
 ]
 
 
