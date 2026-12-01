@@ -126,15 +126,17 @@ Class `mf.Ground`.
 Hatched ground line from a to b (model units). side=-1 hatches to the
 right of a->b (below, for a line drawn left to right).
 
-### `fig.bearing(p, angle=0.0, kind='ball', shaft=1.6, ground=True)`
+### `fig.bearing(p, angle=0.0, kind='ball', shaft=1.6, ground=True, axis=True)`
 
 Class `mf.Bearing`.
 
 Shaft bearing (side view of a shaft along `angle` through p).
 
-kind: "ball" (rolling bearing: blocks with a ball), "plain" (sliding
-bearing) or "cross" (generic bearing, blocks with a cross).
+kind: "ball" (rolling bearing: blocks with three balls), "plain"
+(sliding bearing) or "cross" (generic bearing, blocks with a cross).
 shaft: shaft diameter (mm on paper). ground: hatched housing outside.
+axis: also draws the shaft through the bearing and slightly beyond it,
+so that the shaft never seems to stop short of its bearing.
 
 ### `fig.support(p, kind='pin', angle=0.0, label=None, label_dir=None, ground=True)`
 

@@ -513,28 +513,40 @@ class Slider(Element):
 class Bearing(Element):
     """Shaft bearing (side view of a shaft along `angle` through p).
 
-    kind: "ball" (rolling bearing: blocks with a ball), "plain" (sliding
-    bearing) or "cross" (generic bearing, blocks with a cross).
+    kind: "ball" (rolling bearing: blocks with three balls), "plain"
+    (sliding bearing) or "cross" (generic bearing, blocks with a cross).
     shaft: shaft diameter (mm on paper). ground: hatched housing outside.
+    axis: also draws the shaft through the bearing and slightly beyond it,
+    so that the shaft never seems to stop short of its bearing.
     """
 
-    def __init__(self, p, angle=0.0, kind="ball", shaft=1.6, ground=True):
+    def __init__(self, p, angle=0.0, kind="ball", shaft=1.6, ground=True, axis=True):
         self.p, self.angle, self.kind, self.shaft, self.ground = g.P(p), float(angle), kind, shaft, ground
+        self.axis = axis
 
     def build(self, ctx):
         th = ctx.theme
         c = ctx.T(self.p)
         u = g.polar(1.0, self.angle)
         n = g.perp(u)
-        bl, bh = 3.0, 2.4
+        bl, bh = (3.6 if self.kind == "ball" else 3.0), 2.4
+        if self.axis:
+            ext = bl / 2 + 1.6
+            if th.train_style == "line" or self.shaft < 1.0:
+                ctx.path(Style(stroke="ink", width=th.lw_gear * 0.7, cap="butt"), z=Z_LINK - 1) \
+                    .move(c - ext * u).line(c + ext * u)
+            else:
+                sym.rect(ctx.path(Style(stroke="ink", width=th.lw_normal, fill=th.link_fill),
+                                  z=Z_LINK - 1), c, 2 * ext, self.shaft, self.angle)
         for sgn in (1, -1):
             bc = c + sgn * (self.shaft / 2 + bh / 2) * n
             st = Style(stroke="ink", width=th.lw_normal,
                        fill=("white" if self.kind != "plain" else th.support_fill))
             sym.rect(ctx.path(st, z=Z_SLIDER), bc, bl, bh, self.angle)
             if self.kind == "ball":
-                ctx.path(Style(stroke="ink", width=th.lw_normal * 0.8, fill="white"), z=Z_SLIDER + 0.01) \
-                    .circle(bc, 0.36 * bh)
+                for x in (-1.1, 0.0, 1.1):
+                    ctx.path(Style(stroke="ink", width=th.lw_normal * 0.7, fill="white"),
+                             z=Z_SLIDER + 0.01).circle(bc + x * u, 0.42)
             elif self.kind == "cross":
                 k = ctx.path(Style(stroke="ink", width=th.lw_thin * 1.4), z=Z_SLIDER + 0.01)
                 k.move(bc - bl / 2 * u - bh / 2 * n).line(bc + bl / 2 * u + bh / 2 * n)
@@ -542,10 +554,7 @@ class Bearing(Element):
             if self.ground:
                 o = c + sgn * (self.shaft / 2 + bh) * n
                 a, b = o - (bl / 2 + 1.0) * u, o + (bl / 2 + 1.0) * u
-                if sgn > 0:
-                    sym.hatching(ctx, a, b, side=1)
-                else:
-                    sym.hatching(ctx, a, b, side=-1)
+                sym.hatching(ctx, a, b, side=1 if sgn > 0 else -1)
 
 
 @register("support")
