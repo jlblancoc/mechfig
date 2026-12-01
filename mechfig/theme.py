@@ -43,7 +43,7 @@ class Theme:
     # ---- joints ----
     pin_radius: float = 0.85     # revolute joint circle (mm)
     pin_fill: str = "white"
-    slider_size: tuple = (6.0, 3.6)   # block length x height (mm)
+    slider_size: tuple = (7.6, 3.6)   # block length x height (mm)
     slider_fill: str = "sliderfill"
     slider_balls: bool = True    # sliders roll on balls (a linear bearing)
     ball_diameter: float = 1.15  # (mm)

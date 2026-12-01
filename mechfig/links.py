@@ -454,6 +454,9 @@ class Slider(Element):
                 w = th.link_width
             bore = w + (2 * db if sides else 0.0)
             Hb = max(H, bore + 1.4) if sides else H
+            if sides and self.size is None:
+                L = max(L, 1.35 * Hb)   # an elongated sleeve, not a square
+                xs = (-L / 3, 0.0, L / 3)
             sym.rect(ctx.path(st, z=z), c, L, Hb, self.angle)
             if sides:
                 # bore with the rod (or link) inside and the balls around it
