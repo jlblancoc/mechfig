@@ -1,0 +1,361 @@
+# Element reference
+
+Every element is a method of `Figure` (``fig.bar(...)``) and a class
+(``mf.Bar``) that can be added with ``fig.add(...)``. Coordinates are in
+model units; sizes given in mm refer to the paper. This file is generated
+by `docs/build.py` from the docstrings.
+
+## Links
+
+### `fig.bar(a, b, number=None, width=None, fill=None, color=None, z=None, label=None)`
+
+Class `mf.Bar`.
+
+Binary link between joints a and b.
+
+number: link number, drawn circled next to the bar.
+label: text next to the bar (a length, a name...).
+width: bar width (mm on paper); fill/color override the theme.
+
+### `fig.plate(points, number=None, fill=None, color=None, radius=None, z=None, number_at=None)`
+
+Class `mf.Plate`.
+
+Rigid link with three or more joints, drawn as a plate around them
+(the convex hull of the points, with rounded corners).
+
+### `fig.bent(points, number=None, fill=None, color=None, width=None, z=None)`
+
+Class `mf.BentLink`.
+
+Link following a polyline (L-shaped or curved arms).
+
+### `fig.slotted_bar(a, b, slot=(0.15, 0.85), number=None, width=None, fill=None, z=None)`
+
+Class `mf.SlottedBar`.
+
+Bar with a slot along its axis, from fraction t0 to t1 of its length,
+for a pin that slides in it (pin-in-slot joint).
+
+### `fig.disc(center, r, number=None, fill=None, color=None, center_pin=False, z=None, hole=None)`
+
+Class `mf.Disc`.
+
+Disc or wheel of radius r (model units).
+
+### `fig.body(points, smooth=True, fill=None, color=None, number=None, z=None, tension=0.5, number_at=None, hatch=False)`
+
+Class `mf.Body`.
+
+Free closed shape through points (smooth by default): cams, curved
+links, frames...
+
+### `fig.block(center, length, height, angle=0.0, fill=None, color=None, corner=0.0, number=None, z=None, hatch=False)`
+
+Class `mf.Block`.
+
+Rectangular body given in model units (a cart, a frame, a mass...).
+
+fill="none" leaves it empty (a housing); hatch=True adds section
+hatching.
+
+## Joints and ground
+
+### `fig.pin(p, label=None, label_dir=None, radius=None)`
+
+Class `mf.Pin`.
+
+Revolute joint (pin) at p. label: LaTeX text placed automatically;
+label_dir: preferred direction of the label (degrees).
+
+### `fig.pivot(p, label=None, angle=0.0, style=None, label_dir=None, ground=True, ground_width=None, front=False)`
+
+Class `mf.Pivot`.
+
+Revolute joint to the ground (fixed pivot).
+
+angle rotates the symbol counterclockwise: 0 stands on the ground below,
+180 hangs from a ceiling, 90 is fixed to a wall on the right, -90 to a
+wall on the left. style: "triangle", "pedestal" or "stem" (default from
+the theme). ground=False omits the hatched ground line.
+
+front=True draws the symbol over the links (for a pulley or a
+disc pivoted at its center).
+
+### `fig.slider(p, angle=0.0, guide='ground', extent=None, side=-1, pin=True, label=None, label_dir=None, size=None, number=None)`
+
+Class `mf.Slider`.
+
+Prismatic joint: a block centered at p that slides along `angle`.
+
+guide: "ground" (block on a hatched surface), "rails" (between two
+hatched rails), "rod" (around a fixed rod) or None (block on a moving
+link, a collar). extent: guide length before and after p, in model
+units (default: three block lengths in total). side: -1 puts the ground
+to the right of the sliding direction (below, for angle 0), +1 to the
+left. pin: draws a revolute joint at the center of the block.
+
+### `fig.slot(a, b, width=None, z=None)`
+
+Class `mf.Slot`.
+
+Slot (a rounded hole) from a to b cut in a body drawn before it, for
+a pin that slides inside. width: mm on paper (default: fits a pin).
+
+### `fig.ground(a, b, side=-1, depth=None, line=True)`
+
+Class `mf.Ground`.
+
+Hatched ground line from a to b (model units). side=-1 hatches to the
+right of a->b (below, for a line drawn left to right).
+
+### `fig.bearing(p, angle=0.0, kind='ball', shaft=1.6, ground=True)`
+
+Class `mf.Bearing`.
+
+Shaft bearing (side view of a shaft along `angle` through p).
+
+kind: "ball" (rolling bearing: blocks with a ball), "plain" (sliding
+bearing) or "cross" (generic bearing, blocks with a cross).
+shaft: shaft diameter (mm on paper). ground: hatched housing outside.
+
+### `fig.support(p, kind='pin', angle=0.0, label=None, label_dir=None, ground=True)`
+
+Class `mf.Support`.
+
+Structural supports with the look of the stanli LaTeX package.
+
+kind: "pin" (fixed hinge), "roller" (sliding hinge), "roller2",
+"roller3" (with two or three rollers), "fixed" (clamp), "slider_fixed"
+(clamp free to slide). angle rotates the symbol counterclockwise.
+
+## Machine elements
+
+### `fig.spring(a, b, kind='zigzag', coils=None, amplitude=None, lead=1.6, label=None, label_dir=None)`
+
+Class `mf.Spring`.
+
+Linear spring from a to b. kind: "zigzag" or "coil".
+
+### `fig.damper(a, b, width=3.4, label=None, label_dir=None)`
+
+Class `mf.Damper`.
+
+Viscous damper (dashpot) from a to b.
+
+### `fig.cylinder(a, b, barrel=0.55, bore=3.6, rod=1.3, pins=True, label=None, label_dir=None)`
+
+Class `mf.Cylinder`.
+
+Hydraulic or pneumatic cylinder from a (base of the barrel) to b (end
+of the rod). barrel: barrel length as a fraction of |ab|; extension:
+fraction of the barrel covered by the rod.
+
+### `fig.shaft(a, b, diameter=1.6, center_line=True, label=None, label_at='b')`
+
+Class `mf.Shaft`.
+
+Shaft from a to b (side view), with a center line. diameter in mm.
+
+label: text at the end ``label_at`` ("a" or "b") of the shaft.
+
+### `fig.gear(center, z, m, alpha=20.0, x=0.0, phase=0.0, style='teeth', pitch_circle=True, base_circle=False, hub=0.18, number=None, fill=None, center_pin=True)`
+
+Class `mf.Gear`.
+
+Spur gear seen from the front.
+
+z teeth, module m (model units), pressure angle alpha, profile shift x,
+phase: angle (degrees) of the center line of a tooth. style: "teeth"
+(exact involute profile) or "circles" (pitch circle and addendum
+circle). pitch_circle: draws the pitch circle as a center line.
+
+### `fig.gear_side(center, diameter, face, angle=0.0, internal=False, web=1, label=None, label_dir=None, hub=True, half=False, fill=None, label_pos='end')`
+
+Class `mf.GearSide`.
+
+Gear seen from the side, for gear train schematics.
+
+center: point on the shaft axis; diameter (pitch) and face width in
+model units; angle: direction of the axis. internal=True draws a ring
+gear (teeth inside) with its web on the side given by web (+1/-1).
+half=True draws only the half on the left of the axis direction (above
+it, for a horizontal axis), as in half-section schematics.
+
+label_pos: "end" puts the label beyond the end of the gear (as in
+compound train schematics), "side" next to its middle.
+
+### `fig.rack(p, n, m, alpha=20.0, angle=0.0, depth=None, phase=0.0, fill=None)`
+
+Class `mf.Rack`.
+
+Straight rack with involute (straight flank) teeth. p: a point of the
+pitch line; angle: direction of the pitch line; teeth up (to the left of
+the direction). m: module (model units); n: number of teeth.
+
+### `fig.belt(pulleys, crossed=False, width=1.4, color='ink')`
+
+Class `mf.Belt`.
+
+Belt (or chain) around two or more pulleys, given as (center, radius)
+pairs in model units, in the order the belt goes around them
+(counterclockwise). crossed=True for a crossed belt between two pulleys.
+
+### `fig.screw(a, b, diameter=3.0, pitch=1.1, fill=None)`
+
+Class `mf.Screw`.
+
+Threaded rod from a to b (side view): outline at the major diameter
+and thin thread lines. diameter in mm on paper.
+
+### `fig.motor(p, r=3.2, letter='M')`
+
+Class `mf.Motor`.
+
+Motor symbol (a circle with an M) at p, of radius r mm.
+
+## Annotations
+
+### `fig.text(p, tex, direction=None, auto=True, color='ink', small=False, rotate=0.0, background=None, gap=None)`
+
+Class `mf.Text`.
+
+LaTeX text at p. With ``auto=True`` (default) it is placed next to p
+where it does not overlap the drawing (``direction`` is the preferred
+side, in degrees); with ``auto=False`` it is centered at p.
+
+### `fig.point(p, label=None, kind='dot', label_dir=None, color='ink')`
+
+Class `mf.Point`.
+
+Marked point (small dot) with an optional label.
+
+kind: "dot", "open" (small circle), "cross" or "none".
+
+### `fig.number(p, n, auto=False)`
+
+Class `mf.Number`.
+
+Circled link number at p (exactly there, unless ``auto``).
+
+### `fig.vector(p, v=None, label=None, kind='generic', to=False, angle=None, length=None, label_dir=None, color=None, offset=0.0, label_at='end')`
+
+Class `mf.Vector`.
+
+Vector drawn from p (or ending at p, with ``to=True``).
+
+The vector is ``v`` in model units, or ``length`` mm on paper along
+``angle`` degrees. kind: "velocity", "acceleration", "force",
+"reaction" (wavy shaft), "inertia" (dashed), "generic" or "highlight".
+
+label_at: "end" (next to the free end) or "middle" (beside the
+shaft, as usual for position vectors). offset: gap (mm) between the
+point and the vector.
+
+### `fig.rotation(center, label=None, sweep=120.0, start=None, radius=4.2, kind='velocity', label_dir=None, color=None)`
+
+Class `mf.Rotation`.
+
+Curved arrow around a point: angular velocity, angular acceleration
+or moment.
+
+radius: mm on paper. start: angle (degrees) where the arc starts; sweep:
+signed angle (positive = counterclockwise).
+
+### `fig.angle(vertex, a, b, label=None, radius=6.0, arrow='end', reference=None, color='ink', label_dir=None, cw=False)`
+
+Class `mf.Angle`.
+
+Angle mark at vertex, from direction a (degrees, or a point) to
+direction b, counterclockwise. radius in mm on paper.
+
+arrow: None, "end", "start" or "both". reference: draws a dashed line of
+that length (mm) along direction a (useful for angles measured from the
+horizontal).
+
+### `fig.dimension(a, b, label=None, offset=6.0, kind='aligned', color='dimension', gap=0.8, text_side=1)`
+
+Class `mf.Dimension`.
+
+Dimension between a and b, with extension lines and arrows.
+
+kind: "aligned" (parallel to a-b), "horizontal" or "vertical". offset:
+distance (mm on paper) from a-b to the dimension line, positive to the
+left of a->b (above, for a horizontal dimension from left to right).
+
+gap: free space (mm) between the dimensioned points and the
+start of the extension lines, which are drawn behind everything.
+
+### `fig.line(a, b, style='construction', extend=0.0, color=None, label=None)`
+
+Class `mf.Line`.
+
+Auxiliary line from a to b.
+
+style: "construction" (thin dashed gray), "center" (dash-dot center
+line), "hidden" (dashed), "thin", "normal" or "thick". extend: extra
+length (mm) at both ends.
+
+### `fig.curve(points, smooth=True, closed=False, style='trace', color=None, width=None, arrow=False, label=None)`
+
+Class `mf.Curve`.
+
+Curve through points (a coupler curve, a trajectory...).
+
+smooth: Catmull-Rom spline through the points. style: "trace" (theme
+color "path"), or any style of ``Line``. arrow: arrow head at the end.
+
+### `fig.cog(p, label=None, label_dir=None, radius=None)`
+
+Class `mf.CenterOfMass`.
+
+Center of mass symbol (a circle with two black quadrants).
+
+### `fig.axes(origin, length=10.0, angle=0.0, labels=('$x$', '$y$'), color='ink')`
+
+Class `mf.Axes`.
+
+Coordinate axes at origin: length in mm, rotated by angle.
+
+### `fig.ic(p, label=None, label_dir=None, color='ink')`
+
+Class `mf.InstantCenter`.
+
+Instant center of rotation I_ij: a small marked point with its label.
+
+### `fig.scale_bar(p, length, label, angle=0.0)`
+
+Class `mf.ScaleBar`.
+
+Scale bar for graphical constructions (velocity or force polygons):
+a bar of ``length`` model units starting at p, with its label.
+
+### `fig.callout(p, tex, direction=None, distance=7.0, small=True)`
+
+Class `mf.Callout`.
+
+Text placed away from a point and joined to it by a leader arrow
+("contact point", "rolling"...). distance: rough length of the leader
+(mm); direction: preferred side (degrees or a name like "above left").
+
+## 3D sketches
+
+### `fig.axes3d(proj, origin=(0, 0, 0), length=12.0, labels=('$X$', '$Y$', '$Z$'), color='ink')`
+
+Class `mf.Axes3D`.
+
+Three axes X, Y, Z at origin (3D point) with the projection proj.
+
+### `fig.circle3d(proj, c, r, axis=2, fill=None, style='normal', z=None)`
+
+Class `mf.Circle3D`.
+
+Circle of radius r centered at c (3D), normal to the axis ``axis``
+(0, 1 or 2 for X, Y, Z), projected with proj. fill: fills the ellipse.
+
+### `fig.cylinder3d(proj, a, b, r, axis=1, fill=None, z=None)`
+
+Class `mf.Cylinder3D`.
+
+Cylinder (a shaft, a disc) between 3D points a and b along a
+coordinate axis (0, 1 or 2), radius r, shaded with ``fill``.
