@@ -440,7 +440,7 @@ class Slider(Element):
             e0, e1 = ctx.L(self.extent[0]), ctx.L(self.extent[1])
         sides = self._ball_sides(th)            # +1: ground side, -1: the other one
         db = th.ball_diameter
-        xs = (-L / 4, L / 4) if L < 8.5 else (-L / 3, 0.0, L / 3)
+        xs = (-L / 3, 0.0, L / 3)              # three balls per side
         z = Z_SLIDER + ctx.next_order()
         st = Style(stroke="ink", width=th.lw_normal, fill=th.slider_fill)
         ball_st = Style(stroke="ink", width=th.lw_normal * 0.8, fill="white")

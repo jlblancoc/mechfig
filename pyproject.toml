@@ -7,9 +7,11 @@ name = "mechfig"
 version = "0.1.0"
 description = "Figures of mechanisms and machines with the look of professional textbooks (TikZ, PDF, PNG, SVG)"
 readme = "README.md"
+license = { file = "LICENSE" }
 requires-python = ">=3.9"
 dependencies = ["numpy"]
 authors = [{ name = "Jose Luis Blanco-Claraco" }]
+classifiers = ["License :: OSI Approved :: BSD License"]
 
 [project.optional-dependencies]
 test = ["pytest"]

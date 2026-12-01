@@ -6,7 +6,7 @@ same fonts as the document they go into.
 
 It was written for the course book *Teoría de Mecanismos y Dinámica de
 Máquinas* (University of Almería) and its exams, so that every figure shares
-the same symbols and style. Private for now.
+the same symbols and style.
 
 ![Four-bar linkage](docs/img/fourbar.png)
 
@@ -14,8 +14,8 @@ the same symbols and style. Private for now.
 
 - **Symbols**: links (outlined bars, plates, bent links, slotted bars, discs,
   free bodies), revolute joints, fixed pivots (triangle, pedestal, stem),
-  sliders on ground, on rails, on rods or on moving links (rolling on balls
-  by default, on one or both sides), pins in slots,
+  sliders on ground, on rails, on rods or on moving links (rolling on three
+  balls by default, on one or both sides), pins in slots,
   shaft bearings (ball, plain, generic), springs (zigzag, coil), dampers,
   hydraulic cylinders, gears with exact involute teeth, racks, gear train
   schematics (side views as rectangles, or as lines with end ticks as in
@@ -129,3 +129,7 @@ department, so that figures of both subjects share their symbols.
 ```bash
 python3 -m pytest tests
 ```
+
+## License
+
+BSD 3-Clause, see [LICENSE](LICENSE).
