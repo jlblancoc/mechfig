@@ -16,10 +16,10 @@ from .primitives import Z_ANNOTATION, Z_CONSTRUCTION, Z_TRACE, Label, Style, arr
 
 
 def _fmt(v: float) -> str:
-    """Default tick label: integers without decimals, a decimal comma."""
+    """Default tick label: integers without decimals."""
     if abs(v - round(v)) < 1e-9:
         return f"${int(round(v))}$"
-    return "$" + f"{v:g}".replace(".", "{,}") + "$"
+    return f"${v:g}$"
 
 
 @register("graph")

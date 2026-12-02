@@ -347,13 +347,14 @@ class Follower(Element):
             sym.rect(ctx.path(st, z=z + 1e-4), p + t / 2 * u, fw, t, self.angle - 90.0)
             start = t
         elif self.kind == "mushroom":
+            # spherical cap: an arc of radius r closed by its chord
             r = ctx.L(self.radius or 0.3 * self.length)
-            half = math.degrees(math.asin(min(1.0, 2.2 * w / r)))
+            half = math.degrees(math.asin(min(1.0, 2.4 * w / r)))
             cc = p + r * u
             a0 = self.angle + 180.0 - half
-            pts = g.arc_points(cc, r, a0, a0 + 2 * half, 3.0)
-            ctx.path(st, z=z + 1e-4).polyline(pts + [cc - (r - 1.2 * w) * u], closed=True)
-            start = 1.2 * w
+            pts = g.arc_points(cc, r, a0, a0 + 2 * half, 2.0)
+            ctx.path(st, z=z + 1e-4).polyline(pts, closed=True)
+            start = r * (1.0 - math.cos(math.radians(half)))
         a, b = p + start * u, p + L * u
         sym.rect(ctx.path(st, z=z), 0.5 * (a + b), g.dist(a, b), w, self.angle)
         if self.kind == "roller":
