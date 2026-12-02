@@ -47,6 +47,7 @@ class Theme:
     slider_fill: str = "sliderfill"
     slider_balls: bool = True    # sliders roll on balls (a linear bearing)
     ball_diameter: float = 1.15  # (mm)
+    weld_size: float = 1.0       # leg of the weld beads of a rigid joint (mm)
 
     # ---- gear trains ----
     train_style: str = "block"   # side views: "block" (rectangles) or "line"

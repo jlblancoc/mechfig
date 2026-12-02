@@ -89,10 +89,13 @@ class Bar(Element):
         self.number, self.width, self.fill, self.color, self.z = number, width, fill, color, z
         self.label, self.side = label, side
 
+    def link_ends(self):
+        return ((self.a, self.b, self.width), (self.b, self.a, self.width))
+
     def build(self, ctx):
         th = ctx.theme
         a, b = ctx.T(self.a), ctx.T(self.b)
-        z = (Z_LINK if self.z is None else self.z) + ctx.next_order()
+        z = ctx.link_z(self.z, (self.a, self.b)) + ctx.next_order()
         if th.link_style == "lines":
             w = self.width if self.width is not None else th.lw_line_link
             ctx.add(Path(Style(stroke=self.color or th.link_line_color, width=w), z=z).move(a).line(b))
@@ -121,7 +124,7 @@ class Plate(Element):
     def build(self, ctx):
         th = ctx.theme
         pts = [ctx.T(p) for p in self.points]
-        z = (Z_LINK if self.z is None else self.z) + ctx.next_order()
+        z = ctx.link_z(self.z, self.points) + ctx.next_order()
         if th.link_style == "lines":
             st = Style(stroke=self.color or th.link_line_color, width=th.lw_line_link * 0.75,
                        fill=self.fill or th.link_fill)
@@ -143,10 +146,14 @@ class BentLink(Element):
         self.points = [g.P(p) for p in points]
         self.number, self.fill, self.color, self.width, self.z = number, fill, color, width, z
 
+    def link_ends(self):
+        p = self.points
+        return ((p[0], p[1], self.width), (p[-1], p[-2], self.width))
+
     def build(self, ctx):
         th = ctx.theme
         pts = [ctx.T(p) for p in self.points]
-        z = (Z_LINK if self.z is None else self.z) + ctx.next_order()
+        z = ctx.link_z(self.z, (self.points[0], self.points[-1])) + ctx.next_order()
         if th.link_style == "lines":
             ctx.add(Path(Style(stroke=self.color or th.link_line_color, width=th.lw_line_link),
                          z=z).polyline(pts))
@@ -165,6 +172,13 @@ class BentLink(Element):
             _number_label(ctx, self.number, pts[i], pts[i + 1], half)
 
 
+def _on_segment(q, a, b, tol=1e-6) -> bool:
+    """True if q lies on the segment ab (model units)."""
+    d = b - a
+    t = float(np.dot(q - a, d) / max(np.dot(d, d), 1e-30))
+    return 0.0 <= t <= 1.0 and g.dist(q, a + t * d) <= tol * (1.0 + g.dist(a, b))
+
+
 @register("slotted_bar")
 class SlottedBar(Element):
     """Bar with a slot along its axis, from fraction t0 to t1 of its length,
@@ -177,7 +191,11 @@ class SlottedBar(Element):
     def build(self, ctx):
         th = ctx.theme
         a, b = ctx.T(self.a), ctx.T(self.b)
-        z = (Z_LINK if self.z is None else self.z) + ctx.next_order()
+        # over a slider pinned to it or whose pin runs in the slot (the pin
+        # must show inside the slot)
+        s0, s1 = g.lerp(self.a, self.b, self.slot[0]), g.lerp(self.a, self.b, self.slot[1])
+        in_slot = [q for q in ctx.pinned if _on_segment(q, s0, s1)]
+        z = ctx.link_z(self.z, (self.a, self.b, *in_slot)) + ctx.next_order()
         w = self.width if self.width is not None else max(th.link_width * 1.55, 2 * th.pin_radius + 2.2)
         sym.stadium(ctx.path(_link_style(ctx, self.fill), z=z), a, b, w)
         sw = 2 * th.pin_radius + 0.45
@@ -397,7 +415,12 @@ class Slider(Element):
     link, a collar). extent: guide length before and after p, in model
     units (default: three block lengths in total). side: -1 puts the ground
     to the right of the sliding direction (below, for angle 0), +1 to the
-    left. pin: draws a revolute joint at the center of the block.
+    left. pin: draws a revolute joint at the center of the block; links
+    that end there are drawn over the block, ending at the pin, so that
+    they are not mistaken for links fixed to it. pin=False: a rigid
+    joint; the links that end at the center stop at the edge of the block,
+    with a weld bead on each side (only one if the other would fall off
+    the block).
     balls: the block rolls on balls (a linear bearing) on "one" side (the
     ground side), on "both" sides, or False; by default (None) as set by
     the theme (slider_balls): under the block on a ground guide, on both
@@ -412,6 +435,41 @@ class Slider(Element):
         self.p, self.angle, self.guide, self.extent, self.side = g.P(p), float(angle), guide, extent, side
         self.pin, self.label, self.label_dir, self.size, self.number = pin, label, label_dir, size, number
         self.balls = balls
+
+    def pinned_points(self):
+        return (self.p,) if self.pin else ()
+
+    def _welds(self, ctx, c, L, H, u, z):
+        """Weld beads where the links that end at the center (a rigid
+        joint) leave the block (L x H, paper mm, along u)."""
+        th = ctx.theme
+        v = g.perp(u)
+        half = np.array([L / 2, H / 2])
+        k = th.weld_size
+        for end, nxt, width in ctx.link_ends:
+            if g.dist(end, self.p) > 1e-6 * (1.0 + float(np.hypot(*self.p))):
+                continue
+            d = g.unit(ctx.T(nxt) - ctx.T(end))
+            if width is None:
+                width = th.lw_line_link * 0.3515 if th.link_style == "lines" else th.link_width
+            nd = g.perp(d)
+            for e in (1, -1):
+                # where this edge of the link leaves the block (local coords)
+                s0 = e * width / 2 * nd
+                p = np.array([np.dot(s0, u), np.dot(s0, v)])
+                dd = np.array([np.dot(d, u), np.dot(d, v)])
+                ts = [((np.sign(dd[i]) * half[i] - p[i]) / dd[i], i) for i in (0, 1) if abs(dd[i]) > 1e-9]
+                t, i = min(ts)
+                q = p + t * dd
+                j = 1 - i                       # the face runs along axis j
+                f = np.zeros(2)
+                f[j] = 1.0 if np.dot([u, v][j], e * nd) > 0 else -1.0
+                if abs(q[j] + k * f[j]) > half[j] - 0.1:
+                    continue                    # it would fall off the block
+                Q = c + q[0] * u + q[1] * v
+                F = f[0] * u + f[1] * v
+                ctx.path(Style(stroke="ink", width=th.lw_thin, fill="ink"), z=z).polyline(
+                    [Q, Q + k * F, Q + k * d], closed=True)
 
     def _ball_sides(self, th):
         b = self.balls
@@ -497,6 +555,8 @@ class Slider(Element):
             raise ValueError(f"unknown guide {self.guide!r}")
         if self.pin:
             sym.pin(ctx, c)
+        else:
+            self._welds(ctx, c, L, Hb if through else H, u, z + 4e-4)
         if self.label:
             ctx.point_label(self.label, c, clearance=0.5 * math.hypot(L, H_eff) - 0.6,
                             prefer=self.label_dir)

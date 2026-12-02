@@ -15,6 +15,17 @@ class Element:
     def build(self, ctx):   # pragma: no cover - interface
         raise NotImplementedError
 
+    def pinned_points(self):
+        """Points (model units) where this element has a revolute joint
+        with the links that end there, which are then drawn over it (a
+        slider block with its pin)."""
+        return ()
+
+    def link_ends(self):
+        """Ends of this link as (end, next point, width in mm or None), so
+        that a slider rigidly joined at an end can weld it (model units)."""
+        return ()
+
 
 def register(name: str):
     def deco(cls):

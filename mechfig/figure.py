@@ -11,7 +11,7 @@ from . import geometry as g
 from . import textsize
 from .backends import TikzWriter, compile_pdf, pdf_to_png, pdf_to_svg
 from .placement import Obstacles, place_labels
-from .primitives import Z_ANNOTATION, Label, Path, Style, arrow_head, head_setback, ring_candidates
+from .primitives import Z_ANNOTATION, Z_LINK, Z_SLIDER, Label, Path, Style, arrow_head, head_setback, ring_candidates
 from .theme import Theme
 
 
@@ -24,6 +24,20 @@ class Ctx:
         self.paths: list[Path] = []
         self.labels: list[Label] = []
         self._order = 0
+        self.pinned: list = []     # joints whose links go over the element
+        self.link_ends: list = []  # (end, next point, width) of every link
+
+    def link_z(self, z, points) -> float:
+        """Base drawing level of a link with joints at `points` (model
+        units): an explicit z, or over the sliders if it is pinned to one
+        (so that the link visibly ends at the pin of the block)."""
+        if z is not None:
+            return z
+        for p in points:
+            for q in self.pinned:
+                if g.dist(p, q) <= 1e-6 * (1.0 + float(np.hypot(*q))):
+                    return Z_SLIDER + 0.5
+        return Z_LINK
 
     # model -> paper (mm)
     def T(self, p):
@@ -103,6 +117,8 @@ class Figure:
 
     def _build(self, scale: float) -> Ctx:
         ctx = Ctx(self.theme, scale)
+        ctx.pinned = [g.P(p) for el in self.elements for p in el.pinned_points()]
+        ctx.link_ends = [(g.P(a), g.P(b), w) for el in self.elements for a, b, w in el.link_ends()]
         for k, el in enumerate(self.elements):
             n0, m0 = len(ctx.paths), len(ctx.labels)
             el.build(ctx)

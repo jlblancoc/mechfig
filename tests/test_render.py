@@ -87,3 +87,43 @@ def test_compile_pdf(tmp_path, monkeypatch):
     fig.save(str(tmp_path / "f.pdf"))
     assert (tmp_path / "f.pdf").stat().st_size > 1000
 
+
+
+def _paths_by_owner(fig):
+    ctx = fig._build(1.0)
+    by = {}
+    for p in ctx.paths:
+        by.setdefault(p.owner, []).append(p)
+    return by
+
+
+def test_link_pinned_to_slider_goes_over_the_block():
+    fig = mf.Figure(scale=1.0)
+    fig.bar((-12, 0), (12, 0))            # guide, under the collar
+    fig.slider((0, 0), guide=None)
+    fig.bar((0, 0), (8, 8))               # pinned at the center: over it
+    by = _paths_by_owner(fig)
+    block = min(p.z for p in by[1])
+    assert max(p.z for p in by[0]) < block
+    assert min(p.z for p in by[2]) > block
+
+
+def test_rigid_slider_welds_the_link_and_skips_beads_off_the_block():
+    def beads(angle):
+        fig = mf.Figure(scale=1.0)
+        fig.slider((0, 0), guide=None, pin=False)
+        fig.bar((0, 0), mf.geometry.polar(10, angle))
+        by = _paths_by_owner(fig)
+        assert min(p.z for p in by[1]) < min(p.z for p in by[0])   # ends at the edge
+        return sum(1 for p in by[0] if p.style.fill == "ink")
+    assert beads(90) == 2
+    assert beads(60) == 1                 # one side leaves at the corner
+
+
+def test_belt_stacks_in_call_order():
+    fig = mf.Figure(scale=1.0)
+    fig.disc((0, 0), 5)
+    fig.belt([((0, 0), 5), ((20, 0), 3)])
+    fig.bar((0, 3), (15, 10))
+    by = _paths_by_owner(fig)
+    assert max(p.z for p in by[0]) < min(p.z for p in by[1]) < min(p.z for p in by[2])

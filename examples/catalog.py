@@ -36,10 +36,15 @@ f.slider((52, y), guide="rod", angle=30)
 title(f, (52, y - 11), "slider rod")
 f.bar((70, y - 6), (88, y + 6))
 f.slider((79, y), angle=33.7, guide=None)
+f.bar((79, y), (85, y - 8))
 title(f, (79, y - 11), "collar (on a link)")
 f.slotted_bar((98, y - 5), (122, y + 6))
 f.pin((112, y + 1.4))
 title(f, (110, y - 11), "pin in slot")
+f.bar((130, y), (150, y))
+f.slider((140, y), guide=None, pin=False)
+f.bar((140, y), (140, y + 9))
+title(f, (140, y - 11), "collar, rigid (pin=False)")
 
 y = -68
 for i, k in enumerate(("pin", "roller", "roller2", "roller3", "fixed", "slider_fixed")):

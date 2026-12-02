@@ -103,7 +103,12 @@ hatched rails), "rod" (around a fixed rod) or None (block on a moving
 link, a collar). extent: guide length before and after p, in model
 units (default: three block lengths in total). side: -1 puts the ground
 to the right of the sliding direction (below, for angle 0), +1 to the
-left. pin: draws a revolute joint at the center of the block.
+left. pin: draws a revolute joint at the center of the block; links
+that end there are drawn over the block, ending at the pin, so that
+they are not mistaken for links fixed to it. pin=False: a rigid
+joint; the links that end at the center stop at the edge of the block,
+with a weld bead on each side (only one if the other would fall off
+the block).
 balls: the block rolls on balls (a linear bearing) on "one" side (the
 ground side), on "both" sides, or False; by default (None) as set by
 the theme (slider_balls): under the block on a ground guide, on both
@@ -220,13 +225,16 @@ Straight rack with involute (straight flank) teeth. p: a point of the
 pitch line; angle: direction of the pitch line; teeth up (to the left of
 the direction). m: module (model units); n: number of teeth.
 
-### `fig.belt(pulleys, crossed=False, width=1.4, color='ink')`
+### `fig.belt(pulleys, crossed=False, width=1.4, color='ink', z=None)`
 
 Class `mf.Belt`.
 
 Belt (or chain) around two or more pulleys, given as (center, radius)
 pairs in model units, in the order the belt goes around them
 (counterclockwise). crossed=True for a crossed belt between two pulleys.
+It is stacked like a link: over the pulleys and links added before it,
+under those added after it (a link pinned to a pulley goes over the
+belt); z sets the level explicitly.
 
 ### `fig.screw(a, b, diameter=3.0, pitch=1.1, fill=None)`
 

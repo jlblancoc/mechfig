@@ -107,11 +107,12 @@ class Cylinder(Element):
         ang = g.angle_of(u)
         bl = self.barrel * L
         st = Style(stroke="ink", width=th.lw_normal, fill=th.link_fill)
-        sym.rect(ctx.path(st, z=Z_LINK + 0.1), a + bl / 2 * u, bl, self.bore, ang, corner=0.5)
+        z = ctx.link_z(None, (self.a, self.b))    # over a slider it is pinned to
+        sym.rect(ctx.path(st, z=z + 0.1), a + bl / 2 * u, bl, self.bore, ang, corner=0.5)
         piston = a + (bl - 0.9) * u
-        sym.rect(ctx.path(Style(stroke="ink", width=th.lw_normal, fill="white"), z=Z_LINK + 0.2),
+        sym.rect(ctx.path(Style(stroke="ink", width=th.lw_normal, fill="white"), z=z + 0.2),
                  (piston + b) / 2, g.dist(piston, b), self.rod, ang)
-        sym.rect(ctx.path(Style(stroke="ink", width=th.lw_normal, fill=th.slider_fill), z=Z_LINK + 0.3),
+        sym.rect(ctx.path(Style(stroke="ink", width=th.lw_normal, fill=th.slider_fill), z=z + 0.3),
                  piston, 1.0, self.bore - 2 * 0.45, ang)
         if self.pins:
             sym.pin(ctx, a)
@@ -337,16 +338,19 @@ class Gear(Element):
 class Belt(Element):
     """Belt (or chain) around two or more pulleys, given as (center, radius)
     pairs in model units, in the order the belt goes around them
-    (counterclockwise). crossed=True for a crossed belt between two pulleys."""
+    (counterclockwise). crossed=True for a crossed belt between two pulleys.
+    It is stacked like a link: over the pulleys and links added before it,
+    under those added after it (a link pinned to a pulley goes over the
+    belt); z sets the level explicitly."""
 
-    def __init__(self, pulleys, crossed=False, width=1.4, color="ink"):
+    def __init__(self, pulleys, crossed=False, width=1.4, color="ink", z=None):
         self.pulleys = [(g.P(c), float(r)) for c, r in pulleys]
-        self.crossed, self.width, self.color = crossed, width, color
+        self.crossed, self.width, self.color, self.z = crossed, width, color, z
 
     def build(self, ctx):
         P = [(ctx.T(c), ctx.L(r)) for c, r in self.pulleys]
         st = Style(stroke=self.color, width=self.width / 0.3515 * 0.5)
-        p = ctx.path(st, z=Z_SLIDER)
+        p = ctx.path(st, z=(Z_LINK if self.z is None else self.z) + ctx.next_order())
         if self.crossed:
             (c1, r1), (c2, r2) = P
             t1, t2 = g.tangent_points(c1, r1, c2, r2, "inner", 1)
