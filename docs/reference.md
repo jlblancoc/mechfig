@@ -449,3 +449,47 @@ Curved arrow about an axis in 3D (angular velocity, right-hand rule):
 an arc of radius r (model units) centered at c, in the plane normal to
 ``axis`` (index or vector), from ``start`` sweeping ``sweep`` degrees
 (positive: counterclockwise seen from the tip of the axis).
+
+## Cams
+
+### `fig.cam(center, profile, angle=0.0, number=None, fill=None, shaft=True, base_circle=None, prime_circle=None, pitch=None, z=None)`
+
+Class `mf.Cam`.
+
+Disc cam: the closed ``profile`` (points in the cam frame, model
+units, from the functions of ``mechfig.cams``) drawn around ``center``
+turned by ``angle`` degrees, with its shaft. base_circle, prime_circle:
+radii of the base and prime circles drawn as construction lines;
+pitch: points of the pitch curve, drawn as a center line.
+
+### `fig.follower(p, angle=90.0, kind='roller', length=30.0, radius=None, face=None, guide=True, guide_at=0.62, number=None, z=None)`
+
+Class `mf.Follower`.
+
+Translating cam follower. ``p`` is the roller center (kind="roller"),
+the tip (kind="knife"), the center of the face (kind="flat") or the
+center of the curved face (kind="mushroom"); the stem goes from p
+along ``angle`` degrees with model length ``length``. radius: roller
+or face curvature radius; face: width of the flat face (model units).
+guide: draws a guide (two hatched walls) around the stem at
+``guide_at`` (fraction of the length).
+
+## Graphs
+
+### `fig.graph(origin, size, xlim, ylim, xlabel=None, ylabel=None, xticks=(), yticks=(), xticklabels=None, yticklabels=None, x_axis_at=0.0, arrows=True, grid=False, frame=False, overhang=3.0)`
+
+Class `mf.Graph`.
+
+Graph of functions: the data box ``xlim`` x ``ylim`` is drawn in the
+rectangle of model size ``size`` (width, height) whose lower-left
+corner is ``origin``. Add curves and marks with the methods ``plot``,
+``vline``, ``hline``, ``mark``, ``text`` and ``interval`` (each returns
+the graph); ``to_model(x, y)`` gives the model point of a data point,
+to draw other elements on the graph.
+
+The horizontal axis is drawn at ``y = x_axis_at`` (clamped to ylim)
+and the vertical one at the left side of the box; both end in an
+arrow (``arrows``) with its label. xticks, yticks: tick positions
+(data units), labeled with xticklabels / yticklabels (LaTeX strings;
+by default the values). grid: thin lines at the ticks. frame: draws
+the box instead of the two axes.

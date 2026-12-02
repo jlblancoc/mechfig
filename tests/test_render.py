@@ -32,6 +32,8 @@ SAMPLES = {
     "callout": ((0, 0), "contact"), "arc": ((0, 0), 5, 0, 90), "right_angle": ((0, 0), 0), "axes3d": (mf.Oblique(),),
     "circle3d": (mf.Oblique(), (0, 0, 0), 5), "cylinder3d": (mf.Oblique(), (0, 0, 0), (0, 10, 0), 3),
     "box3d": (mf.Oblique(), (0, 0, 0), (4, 6, 3)), "rotation3d": (mf.Oblique(), (0, 0, 0), (0, 0, 1), 4, r"$\omega$"),
+    "graph": ((0, 0), (40, 20), (0, 360), (-1, 1)),
+    "cam": ((0, 0), [(10, 0), (0, 12), (-10, 0), (0, -10)]), "follower": ((0, 12),),
 }
 
 

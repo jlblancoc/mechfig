@@ -25,6 +25,10 @@ the same symbols and style.
   forces of unknown direction) and inertia (dashed) vectors, angular velocities and moments, angles, dimensions,
   centers of mass, instant centers, axes, center lines, traces, callouts with
   leader arrows, scale bars, simple 3D sketches (oblique projection).
+- **Cams and graphs**: disc cams with roller, knife-edge, flat-faced and
+  mushroom followers, the standard displacement segments (polynomial,
+  cycloidal, harmonic, constant velocity and acceleration) and their
+  profiles; function graphs with axes, ticks and labels in the same style.
 - **Automatic label placement**: every label is measured with pdfLaTeX
   (cached) and placed where it does not overlap the drawing or other labels.
 - **Fixed symbol and text sizes**: give the figure a width (or a scale) and
@@ -84,6 +88,10 @@ its size was set in Python).
 | ![](docs/img/free_body.png) | ![](docs/img/momentum3d.png) |
 | ![](docs/img/gearbox.png) | ![](docs/img/planetary.png) |
 | ![](docs/img/belt_rolling.png) | ![](docs/img/exam_bw.png) |
+
+Cam with a roller follower and its displacement diagrams:
+
+![Cam and follower](docs/img/cam_followers.png)
 
 Gear trains in "line" style (`Theme.copy(train_style="line")`):
 
